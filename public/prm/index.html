@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Laboratorio PRM ↔ RNM · CAYCES</title>
+<style>
+:root{color-scheme:light dark;--prm:#e8590c;--rnm:#174063;--n:#7048e8;--e:#1098ad;--s:#e03131;--ok:light-dark(#11804a,#5bd394);--bad:light-dark(#c92a2a,#ff8787);
+--bg:light-dark(#f6f7f9,#0b1117);--card:light-dark(#fff,#121c25);--soft:light-dark(#f1f4f7,#16222d);--ink:light-dark(#14212b,#e8eef2);--mute:light-dark(#5b6b76,#9aabb6);--line:light-dark(#dde4ea,#26353f);--sh:0 1px 2px rgba(0,0,0,.05),0 10px 30px -18px rgba(0,0,0,.3)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--prm);outline-offset:2px}
+.top{background:var(--card);border-bottom:1px solid var(--line)}.top .in{max-width:1120px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--prm),#ff922b);color:#fff;font-weight:900}
+.top b{font-size:16px}.top small{display:block;color:var(--mute);font-size:12px}.sp{flex:1}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:var(--soft);text-decoration:none;color:inherit}.chip:empty{display:none}
+main{max-width:1120px;margin:auto;padding:18px 16px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:750;min-height:42px}.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+h1{font-size:clamp(24px,3.2vw,34px);margin:0 0 6px;line-height:1.15}.lead{color:var(--mute);max-width:760px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.map{display:grid;grid-template-columns:1.15fr auto .9fr auto 1.1fr;gap:12px;align-items:stretch}
+.col h3{margin:0 0 4px;font-size:14px;letter-spacing:1px;text-transform:uppercase}.col p{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.prm h3{color:var(--prm)}.rnm h3{color:var(--rnm)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc{text-align:left;border:1.5px solid color-mix(in srgb,var(--prm) 30%,var(--line));background:color-mix(in srgb,var(--prm) 6%,var(--card));border-radius:10px;padding:7px 9px;font-size:13px;font-weight:650;min-height:40px;display:flex;gap:6px;align-items:center}
+.pc i{font-style:normal;font-size:11px;font-weight:900;color:var(--prm);min-width:18px}.pc.on{background:var(--prm);color:#fff;border-color:var(--prm)}.pc.on i{color:#fff}
+.arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mute);font-size:12px;font-weight:700;text-align:center;min-width:70px}.arrow span{font-size:26px;line-height:1}
+.mid{display:flex;flex-direction:column;justify-content:center}.risk{border:2px dashed #f59f00;border-radius:14px;padding:14px;text-align:center;background:color-mix(in srgb,#f59f00 8%,var(--card))}.risk b{display:block;font-size:16px;color:#c77800}
+.cat{border-radius:14px;padding:10px;margin-bottom:8px;border:1.5px solid var(--line);background:var(--soft)}.cat>b{display:flex;justify-content:space-between;font-size:13px;text-transform:uppercase;letter-spacing:.6px}.cat small{font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0}
+.cat.n{border-left:6px solid var(--n)}.cat.e{border-left:6px solid var(--e)}.cat.s{border-left:6px solid var(--s)}
+.rc{display:block;width:100%;text-align:left;margin-top:6px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:650;transition:all .2s}
+.rc.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--prm) 55%,transparent);transform:translateX(-3px)}.rc.on{background:var(--rnm);color:#fff;border-color:var(--rnm)}
+.det{margin-top:14px;border-radius:14px;padding:14px 16px;background:var(--soft);border-left:6px solid var(--prm);min-height:70px}.det h4{margin:0 0 4px;font-size:17px}.det p{margin:4px 0}.det .ex{font-size:13.5px;color:var(--mute)}.det.r{border-left-color:var(--rnm)}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);margin:2px 4px 2px 0}
+.note{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#f59f00 12%,var(--card));border-left:4px solid #f59f00}
+.tree{display:grid;gap:10px}.node{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.node.cur{border-color:var(--prm);box-shadow:0 0 0 3px color-mix(in srgb,var(--prm) 20%,transparent)}.node.done{opacity:.75}
+.node .qq{font-weight:800;font-size:16px}.yn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.yn button{min-height:44px;min-width:90px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);font-weight:800;padding:6px 14px}
+.yn button.pk{background:var(--ink);color:var(--card)}
+.case{border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--rnm) 7%,var(--card));border-left:6px solid var(--rnm);font-size:15.5px}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}.cmp th{text-align:left;padding:10px 12px;background:var(--ink);color:var(--card)}.cmp td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}.cmp td:first-child{font-weight:800;white-space:nowrap}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.b3{border-radius:14px;padding:14px;background:var(--card);border:1px solid var(--line);text-align:center}.b3 b{display:block;font-size:34px;line-height:1.1}.b3 span{font-size:13px;color:var(--mute)}
+.opts{display:grid;gap:8px}.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;min-height:46px;font-weight:600}.opt:hover:not([disabled]){border-color:var(--prm)}.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);border-left:5px solid var(--mute)}.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}.fb.mid{border-color:#f59f00}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:9px 16px;font-weight:750;min-height:44px}.btn.pri{background:var(--prm);border-color:var(--prm);color:#fff}.btn[disabled]{opacity:.45}
+.prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:12px}.prog i{display:block;height:100%;background:var(--prm);transition:width .3s}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}.pick button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:650;min-height:42px}.pick button.sel{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.pick button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card));color:inherit}.pick button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card));color:inherit}
+.lbl{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}.lbl.p{color:var(--prm)}.lbl.r{color:var(--rnm)}
+.sorter{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sorter button{min-height:56px;border-radius:12px;font-weight:850;border:2px solid}.sorter .p{border-color:var(--prm);color:var(--prm);background:var(--card)}.sorter .r{border-color:var(--rnm);color:var(--rnm);background:var(--card)}.sorter .q{border-color:#f59f00;color:#c77800;background:var(--card)}
+.stmt{font-size:19px;font-weight:750;padding:22px;border-radius:14px;background:var(--soft);text-align:center;margin-bottom:12px}
+textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:44px}textarea{min-height:90px;resize:vertical}
+.mine{display:grid;gap:8px;margin-top:14px}.mi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:grid;grid-template-columns:1fr auto;gap:8px}.mi p{margin:0 0 6px}.mi button{border:0;background:none;color:var(--bad);font-weight:800}
+.score{display:flex;gap:8px;flex-wrap:wrap}.res{text-align:center;padding:10px}.res .big{font-size:52px;font-weight:900;color:var(--prm);line-height:1}
+@media (max-width:900px){.map{grid-template-columns:1fr}.arrow{flex-direction:row;min-width:0}.arrow span{transform:rotate(90deg)}.big3,.sorter{grid-template-columns:1fr}.chips{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><span class="logo">⇄</span><div><b>Laboratorio PRM ↔ RNM</b><small>Tercer Consenso de Granada (2007) · CAYCES</small></div><span class="sp"></span><a class="chip" id="cBack"></a><span class="chip" id="cMe"></span></div></header>
+<main><div class="tabs" id="tabs"></div><div id="app"></div></main>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Listado de PRM (Tabla 4) y clasificación de RNM (Tabla 5), Tercer Consenso de Granada, Ars Pharm 2007;48(1):5-17 */
+const PRM=[
+ ['adm','Administración errónea del medicamento','El medicamento se usa de forma distinta a la indicada: vía, técnica o momento incorrectos.','Inhalador sin técnica de inspiración; comprimido de liberación prolongada partido.',['e1','e2','s1']],
+ ['car','Características personales','Rasgos del paciente (edad, función renal o hepática, embarazo, creencias) que condicionan el efecto del tratamiento.','Adulto mayor con función renal reducida que recibe la dosis estándar de un fármaco de eliminación renal.',['e2','s2']],
+ ['con','Conservación inadecuada','El medicamento se guarda en condiciones que alteran su calidad (calor, luz, humedad).','Insulina expuesta al sol en la mochila durante horas.',['e1']],
+ ['ci','Contraindicación','Se usa un medicamento en una situación en la que no debe emplearse.','Propranolol en un paciente asmático.',['s1']],
+ ['dos','Dosis, pauta y/o duración no adecuada','La cantidad, la frecuencia o el tiempo de tratamiento no son los apropiados para ese paciente.','Enalapril 5 mg/día con presión aún elevada; antibiótico suspendido al tercer día.',['e2','s2']],
+ ['dup','Duplicidad','El paciente usa dos medicamentos con el mismo efecto o principio activo sin necesidad.','Omeprazol recetado y esomeprazol por automedicación.',['n2','s2']],
+ ['dis','Errores en la dispensación','Fallo al entregar el medicamento: producto, dosis o información equivocados.','Se dispensa clonazepam en lugar de clonidina.',['n2','s1','e1']],
+ ['pre','Errores en la prescripción','Fallo en la indicación del prescriptor: medicamento, dosis o indicación inadecuados.','Antibiótico prescrito para un cuadro viral.',['n2','e1','s1']],
+ ['inc','Incumplimiento','El paciente no sigue el tratamiento como fue indicado (olvidos, abandono, tomas de más o de menos).','Diabética que olvida la metformina varios días a la semana.',['e2','n1']],
+ ['int','Interacciones','Un medicamento, alimento u otra sustancia modifica el efecto de otro medicamento.','Fluconazol añadido a warfarina eleva el INR.',['s2','e2']],
+ ['ops','Otros problemas de salud que afectan al tratamiento','Otra enfermedad del paciente interfiere con la eficacia o la seguridad del tratamiento.','AINE en un paciente con úlcera péptica activa.',['s1','e1']],
+ ['pea','Probabilidad de efectos adversos','Riesgo de que aparezca un efecto no deseado propio del medicamento.','Tos seca por un IECA a dosis habitual.',['s1']],
+ ['pst','Problema de salud insuficientemente tratado','Un problema de salud no recibe el tratamiento que necesita, o lo recibe de forma insuficiente.','Depresión diagnosticada sin tratamiento.',['n1','e2']],
+ ['otr','Otros','El listado no es exhaustivo ni excluyente: pueden existir otras causas.','Barreras económicas o de acceso al medicamento.',['n1','e2','s1']]];
+const RNM=[
+ ['n1','n','Problema de salud no tratado','El paciente sufre un problema de salud asociado a no recibir una medicación que necesita.','¿El paciente NECESITA un medicamento que no recibe?','Hipertenso sin antihipertensivo.'],
+ ['n2','n','Efecto de medicamento innecesario','El paciente sufre un problema de salud asociado a recibir un medicamento que no necesita.','¿Recibe un medicamento que NO necesita y le causa un problema?','Gastritis por un AINE que ya no necesitaba.'],
+ ['e1','e','Inefectividad no cuantitativa','El paciente sufre un problema de salud asociado a una inefectividad no cuantitativa de la medicación.','¿No funciona, aunque la cantidad sea la correcta?','Antibiótico que no cubre el germen.'],
+ ['e2','e','Inefectividad cuantitativa','El paciente sufre un problema de salud asociado a una inefectividad cuantitativa de la medicación.','¿No funciona porque la cantidad es insuficiente?','Presión no controlada por dosis baja de enalapril.'],
+ ['s1','s','Inseguridad no cuantitativa','El paciente sufre un problema de salud asociado a una inseguridad no cuantitativa de un medicamento.','¿Le hace daño aunque la dosis sea la habitual?','Tos seca por IECA a dosis habitual.'],
+ ['s2','s','Inseguridad cuantitativa','El paciente sufre un problema de salud asociado a una inseguridad cuantitativa de un medicamento.','¿Le hace daño porque la cantidad es excesiva?','Hipoglucemia por exceso de insulina.']];
+const CAT={n:['Necesidad','¿Necesita el medicamento?'],e:['Efectividad','¿Funciona?'],s:['Seguridad','¿Es seguro?']};
+const RN=Object.fromEntries(RNM.map(r=>[r[0],r])),PN=Object.fromEntries(PRM.map(p=>[p[0],p]));
+const CASES=[
+ {c:'Carmen, 58 años, diabética, olvida la metformina 3 o 4 días por semana. Su glucosa en ayunas es 210 mg/dL.',p:['inc'],r:'e2',e:'El olvido (incumplimiento, PRM) hace que reciba menos medicamento del necesario: inefectividad cuantitativa (RNM).'},
+ {c:'Jorge, 64 años, hipertenso, toma enalapril 5 mg al día desde hace 3 meses. Presión: 162/98 mmHg. Cumple sus tomas.',p:['dos'],r:'e2',e:'Dosis insuficiente (PRM: dosis no adecuada) → no se controla por cantidad: inefectividad cuantitativa.'},
+ {c:'Rosa, anticoagulada con warfarina, inicia fluconazol por una candidiasis. A los 5 días presenta sangrado de encías e INR de 5.2.',p:['int'],r:'s2',e:'La interacción (PRM) eleva el efecto anticoagulante: daño por exceso, inseguridad cuantitativa.'},
+ {c:'Luis inició enalapril a dosis habitual y desde la segunda semana tiene tos seca persistente que no lo deja dormir.',p:['pea'],r:'s1',e:'Efecto adverso propio del fármaco a dosis habitual: inseguridad no cuantitativa.'},
+ {c:'Ana guarda su insulina en la mochila, al sol, durante su jornada de trabajo en el campo. Sus glucosas suben aunque se aplica bien la dosis indicada.',p:['con'],r:'e1',e:'La mala conservación degrada la insulina: no funciona aunque la cantidad sea correcta, inefectividad no cuantitativa.'},
+ {c:'Pedro tiene depresión diagnosticada hace 6 meses; nunca se le indicó tratamiento y sus síntomas persisten.',p:['pst'],r:'n1',e:'Problema de salud que no recibe la medicación que necesita: problema de salud no tratado (necesidad).'},
+ {c:'Elena toma omeprazol recetado y, por su cuenta, añadió esomeprazol "para la acidez". Presenta diarrea y dolor abdominal.',p:['dup'],r:'n2',e:'Duplicidad (PRM): recibe un medicamento que no necesita y le causa un problema, efecto de medicamento innecesario.'},
+ {c:'En la farmacia se entregó clonazepam en vez de clonidina. El paciente presenta somnolencia intensa y sufre una caída.',p:['dis'],r:'n2',e:'Error de dispensación (PRM): recibe un medicamento que no necesita y que le causa daño.'},
+ {c:'Mario, asmático, recibe propranolol para su hipertensión y presenta una crisis de broncoespasmo.',p:['ci'],r:'s1',e:'Contraindicación (PRM): el daño no depende de la cantidad, inseguridad no cuantitativa.'},
+ {c:'Doña Julia, 82 años, con función renal disminuida, recibe digoxina a la dosis estándar del adulto joven. Presenta náuseas, bradicardia y niveles altos de digoxina.',p:['car','dos'],r:'s2',e:'Sus características personales (PRM) hacen que la dosis estándar sea excesiva para ella: inseguridad cuantitativa.'},
+ {c:'Un joven asmático usa su inhalador disparándolo sin inspirar. Sigue con crisis frecuentes pese a tener la dosis correcta.',p:['adm'],r:'e2',alt:['e1'],e:'Administración errónea (PRM): llega menos medicamento al pulmón, inefectividad (se acepta cuantitativa o no cuantitativa; lo clave es la categoría efectividad).'},
+ {c:'Paciente con úlcera péptica activa recibe un AINE para su artrosis y presenta sangrado digestivo.',p:['ops','ci'],r:'s1',e:'Otro problema de salud (úlcera) afecta al tratamiento (PRM): daño no dependiente de la cantidad, inseguridad no cuantitativa.'}];
+const SORT=[['Incumplimiento',0],['Interacción entre warfarina y fluconazol',0],['Errores en la dispensación',0],['Conservación inadecuada de la insulina',0],['Duplicidad de IBP',0],['Inefectividad cuantitativa',1],['Problema de salud no tratado',1],['Hipoglucemia por dosis excesiva de insulina',1],['Tos seca por IECA a dosis habitual',1],['Paciente que acaba de iniciar fluconazol con warfarina; su INR aún es normal',2],['Adulto mayor que recibe la dosis estándar de digoxina, todavía sin síntomas',2],['Paciente que empezó a olvidar dosis esta semana; su glucosa sigue controlada',2]];
+const SCAT=['PRM (causa en el proceso)','RNM (resultado en la salud)','Sospecha de RNM (riesgo)'];
+/* ===== progreso (aula) ===== */
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const ON_AULA=/caycestechnology\.es$/i.test(location.hostname);let EMB=false;try{EMB=window.self!==window.top}catch(e){EMB=true}
+let ME=null,AT=null,D={best:{},mine:[]};const KEY=()=>'cy_prm::'+(ME?ME.id:'invitado');
+const api=(u,o={})=>fetch(u,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+AT}}).then(r=>r.json());
+let tw=null;const save=()=>{LS.s(KEY(),JSON.stringify(D));if(!ME||!ME.aula)return;clearTimeout(tw);tw=setTimeout(async()=>{try{const g=await api('/api/student/progress');const pr=(g&&g.progress)||{};const notes={...(pr.classNotes||{})};notes.__prm=JSON.stringify(D).slice(0,19000);await api('/api/student/progress',{method:'POST',body:JSON.stringify({...pr,classNotes:notes})})}catch(e){}},1500)};
+const rec=(k,v)=>{v=Math.round(v);if(v>(D.best[k]||0)){D.best[k]=v;save()}};
+async function boot(){AT=LS.g('aula_token');if(ON_AULA&&AT){try{const j=await api('/api/auth/me');if(j&&j.success)ME={id:j.user.id,nombre:j.user.fullName,aula:true}}catch(e){}}
+ if(ME){let srv=null;try{const g=await api('/api/student/progress');const s=g&&g.progress&&g.progress.classNotes&&g.progress.classNotes.__prm;if(s)srv=JSON.parse(s)}catch(e){}const loc=JSON.parse(LS.g(KEY())||'null');D=Object.assign({best:{},mine:[]},srv||loc||{})}else{try{D=Object.assign({best:{},mine:[]},JSON.parse(LS.g(KEY())||'{}'))}catch(e){}}
+ $('#cMe').textContent=ME?'👤 '+ME.nombre.split(' ')[0]:'';const b=$('#cBack');if(ON_AULA){b.textContent=EMB?'← Bibliografía':'← Volver';b.href=EMB?'/bibliografia/':'/biblioteca/'}else b.textContent='';tab('ent')}
+/* ===== vistas ===== */
+const TABS=[['ent','1 · Entiende'],['int','2 · Interpreta'],['ant','3 · Antes y ahora'],['pra','4 · Practica'],['mia','5 · Mis situaciones']];
+function tab(t){$('#tabs').innerHTML=TABS.map(x=>`<button class="${x[0]===t?'on':''}" data-t="${x[0]}">${x[1]}</button>`).join('');$$('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));({ent,int:interp,ant,pra,mia})[t]();scrollTo({top:0})}
+function ent(){let sel=null;
+ $('#app').innerHTML=`<h1>El PRM es la <span style="color:var(--prm)">causa</span>; el RNM es el <span style="color:var(--rnm)">resultado</span></h1><p class="lead">Según el Tercer Consenso de Granada, los <b>PRM</b> son situaciones del proceso de uso de medicamentos que causan o pueden causar un <b>RNM</b>. Los RNM son los resultados en la salud del paciente que no se ajustan al objetivo de la farmacoterapia. Toca cualquier PRM para ver qué RNM puede originar.</p>
+ <div class="card"><div class="map"><div class="col prm"><h3>Proceso de uso · 14 PRM</h3><p>Listado no exhaustivo ni excluyente (Tabla 4)</p><div class="chips">${PRM.map((p,i)=>`<button class="pc" data-p="${p[0]}"><i>${i+1}</i>${esc(p[1])}</button>`).join('')}</div></div>
+ <div class="arrow"><span>➜</span>pueden<br>causar</div>
+ <div class="mid"><div class="risk"><b>Sospecha de RNM</b>El paciente está en <u>riesgo</u>: hay uno o más PRM, pero el problema de salud aún no aparece.</div></div>
+ <div class="arrow"><span>➜</span>si se<br>produce</div>
+ <div class="col rnm"><h3>Resultado · 6 RNM</h3><p>3 categorías × 2 tipos (Tabla 5)</p>${['n','e','s'].map(c=>`<div class="cat ${c}"><b>${CAT[c][0]}<small>${CAT[c][1]}</small></b>${RNM.filter(r=>r[1]===c).map(r=>`<button class="rc" data-r="${r[0]}">${esc(r[2])}</button>`).join('')}</div>`).join('')}</div></div>
+ <div class="det" id="det"><h4>Elige un PRM o un RNM</h4><p class="ex">Verás su definición, un ejemplo y la relación entre ambos.</p></div>
+ <div class="note"><b>Clave para no confundirse:</b> son 14 tipos de PRM (causas) y 6 tipos de RNM (resultados). Un mismo PRM puede producir distintos RNM, y un RNM puede tener varios PRM detrás: las relaciones de este mapa son orientativas, no reglas fijas.</div></div>`;
+ const det=$('#det');
+ $$('.pc').forEach(b=>b.onclick=()=>{const p=PN[b.dataset.p];$$('.pc').forEach(x=>x.classList.toggle('on',x===b));$$('.rc').forEach(x=>{x.classList.remove('on');x.classList.toggle('hl',p[4].includes(x.dataset.r))});
+  det.className='det';det.innerHTML=`<span class="tag" style="color:var(--prm)">PRM · causa</span><h4>${esc(p[1])}</h4><p>${esc(p[2])}</p><p class="ex"><b>Ejemplo:</b> ${esc(p[3])}</p><p class="ex"><b>Puede conducir a:</b> ${p[4].map(r=>`<span class="tag">${esc(RN[r][2])}</span>`).join('')}</p>`});
+ $$('.rc').forEach(b=>b.onclick=()=>{const r=RN[b.dataset.r];$$('.rc').forEach(x=>{x.classList.toggle('on',x===b);x.classList.remove('hl')});$$('.pc').forEach(x=>x.classList.toggle('on',PN[x.dataset.p][4].includes(r[0])));
+  det.className='det r';det.innerHTML=`<span class="tag" style="color:var(--rnm)">RNM · ${CAT[r[1]][0]}</span><h4>${esc(r[2])}</h4><p>${esc(r[3])}</p><p><b>Pregunta clave:</b> ${esc(r[4])}</p><p class="ex"><b>Ejemplo:</b> ${esc(r[5])}</p><p class="ex">PRM resaltados a la izquierda: causas frecuentes de este RNM.</p>`})}
+function interp(){let ci=0;const draw=()=>{const C=CASES[ci];let path=[],end=null;
+ const Q=[['nec','¿El paciente NECESITA el medicamento (o necesita uno que no recibe)?',[['Necesita uno que NO recibe','n1'],['Recibe uno que NO necesita','n2'],['Sí lo necesita y lo recibe','eff']]],['eff','¿El medicamento es EFECTIVO (logra el objetivo)?',[['Sí','saf'],['No','ecq']]],['ecq','La falta de efecto, ¿depende de la CANTIDAD (dosis, tomas, interacción que reduce niveles)?',[['Sí, cantidad insuficiente','e2'],['No, no depende de la cantidad','e1']]],['saf','¿El medicamento es SEGURO (no causa daño)?',[['Sí: no hay RNM','none'],['No','scq']]],['scq','El daño, ¿depende de la CANTIDAD (dosis excesiva, acumulación)?',[['Sí, cantidad excesiva','s2'],['No, aparece a dosis habitual','s1']]]];
+ const QB=Object.fromEntries(Q.map(q=>[q[0],q]));
+ const render=()=>{let html=`<h1>Interpreta como en el seguimiento farmacoterapéutico</h1><p class="lead">Recorre las tres preguntas de la Tabla 5: <b>necesario → efectivo → seguro</b>. Al llegar al RNM, identifica el PRM que lo causó.</p><div class="card"><div class="row" style="margin:0 0 10px"><span class="tag">Caso ${ci+1} de ${CASES.length}</span><span class="sp"></span><button class="btn" id="pv" ${ci?'':'disabled'}>‹</button><button class="btn" id="nv">Otro caso ›</button></div><div class="case">${esc(C.c)}</div><div class="tree" style="margin-top:12px">`;
+  let cur='nec';const steps=[];for(const a of path){steps.push([cur,a]);cur=a.next}
+  steps.forEach(([k,a])=>{html+=`<div class="node done"><div class="qq">${esc(QB[k][1])}</div><div class="yn"><button class="pk">${esc(a.lab)}</button></div></div>`});
+  if(!end)html+=`<div class="node cur"><div class="qq">${esc(QB[cur][1])}</div><div class="yn">${QB[cur][2].map((o,i)=>`<button data-o="${i}">${esc(o[0])}</button>`).join('')}</div></div>`;
+  html+='</div><div id="out"></div></div>';$('#app').innerHTML=html;
+  $('#pv').onclick=()=>{ci--;draw()};$('#nv').onclick=()=>{ci=(ci+1)%CASES.length;draw()};
+  $$('[data-o]').forEach(b=>b.onclick=()=>{const o=QB[cur][2][+b.dataset.o];path.push({lab:o[0],next:o[1]});if(QB[o[1]])render();else{end=o[1];render();result(end)}});
+  if(end)result(end)};
+ const result=r=>{const ok=r===C.r||(C.alt||[]).includes(r);const sameCat=r!=='none'&&RN[r]&&RN[r][1]===RN[C.r][1];
+  $('#out').innerHTML=`<div class="fb ${ok?'ok':sameCat?'mid':'no'}">${r==='none'?'Llegaste a "no hay RNM", pero el caso describe un problema de salud.':`Llegaste a: <b>${esc(RN[r][2])}</b> (${CAT[RN[r][1]][0]}).`} ${ok?'✓ Correcto.':sameCat?'Categoría correcta; revisa si depende o no de la cantidad.':'✗ Revisa tus respuestas.'}<br><b>RNM esperado:</b> ${esc(RN[C.r][2])}.</div>
+  <p class="lbl p">Ahora: ¿qué PRM lo causó?</p><div class="pick">${PRM.map(p=>`<button data-p="${p[0]}">${esc(p[1])}</button>`).join('')}</div><div id="out2"></div><div class="row"><button class="btn" id="re">↺ Repetir caso</button></div>`;
+  $('#re').onclick=draw;$$('.pick [data-p]').forEach(b=>b.onclick=()=>{const good=C.p.includes(b.dataset.p);$$('.pick [data-p]').forEach(x=>{x.disabled=true;if(C.p.includes(x.dataset.p))x.classList.add('ok')});if(!good)b.classList.add('no');
+   $('#out2').innerHTML=`<div class="fb ${good?'ok':'no'}">${good?'✓':'✗'} ${esc(C.e)}</div>`})};
+ render()};draw()}
+function ant(){$('#app').innerHTML=`<h1>¿Por qué se confunden los PRM y los RNM?</h1><p class="lead">Porque la palabra <b>PRM</b> cambió de significado entre el Segundo y el Tercer Consenso de Granada. Lo que en 2002 eran "6 PRM" (resultados), en 2007 pasó a llamarse <b>RNM</b>; y "PRM" quedó para las <b>causas</b> del proceso de uso, con un listado de 14.</p>
+ <div class="big3"><div class="b3"><b style="color:var(--prm)">14</b><span>PRM listados en 2007: causas, situaciones del proceso de uso</span></div><div class="b3"><b style="color:var(--rnm)">6</b><span>RNM: resultados negativos en la salud</span></div><div class="b3"><b>3</b><span>categorías de RNM: necesidad, efectividad, seguridad</span></div></div>
+ <div class="card"><table class="cmp"><thead><tr><th>Segundo Consenso (2002)</th><th>Tercer Consenso (2007)</th><th>Categoría</th></tr></thead><tbody>
+ ${[['PRM 1','Problema de salud no tratado','Necesidad'],['PRM 2','Efecto de medicamento innecesario','Necesidad'],['PRM 3','Inefectividad no cuantitativa','Efectividad'],['PRM 4','Inefectividad cuantitativa','Efectividad'],['PRM 5','Inseguridad no cuantitativa','Seguridad'],['PRM 6','Inseguridad cuantitativa','Seguridad']].map(r=>`<tr><td>${r[0]} <span class="tag">resultado</span></td><td><b>RNM:</b> ${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+ <tr><td>—</td><td><b>PRM</b> = 14 situaciones del proceso de uso (incumplimiento, interacciones, duplicidad, errores de prescripción o dispensación, etc.)</td><td>Causa</td></tr></tbody></table>
+ <div class="note">En el examen: si preguntan por <b>resultados</b> (no tratado, innecesario, inefectividad, inseguridad), la respuesta es <b>RNM</b>. Si preguntan por <b>situaciones del uso</b> (olvidos, errores, interacciones), es <b>PRM</b>. La numeración "PRM 1 a 6" ya no se usa: el Tercer Consenso la reemplazó por una breve definición de cada RNM.</div></div>`}
+function pra(){let mode=null;const menu=()=>{$('#app').innerHTML=`<h1>Practica</h1><p class="lead">Dos ejercicios cortos. Tu mejor puntaje queda guardado.</p><div class="pick" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"><button data-m="s" style="min-height:100px"><b>⚡ ¿PRM, RNM o sospecha?</b><br><span style="font-weight:500">${SORT.length} enunciados · mejor: ${D.best.sort||0}%</span></button><button data-m="c" style="min-height:100px"><b>🔗 Arma la cadena PRM → RNM</b><br><span style="font-weight:500">${CASES.length} casos · mejor: ${D.best.chain||0}%</span></button></div>`;$$('[data-m]').forEach(b=>b.onclick=()=>b.dataset.m==='s'?sorter():chain())};
+ const sorter=()=>{const L=shuf(SORT);let i=0,ok=0;const d=()=>{if(i>=L.length){const p=ok/L.length*100;rec('sort',p);$('#app').innerHTML=`<div class="card res"><div class="big">${Math.round(p)}%</div><p>${ok} de ${L.length} correctas.</p><div class="row" style="justify-content:center"><button class="btn pri" id="ag">Repetir</button><button class="btn" id="mn">Volver</button></div></div>`;$('#ag').onclick=sorter;$('#mn').onclick=menu;return}
+  const x=L[i];$('#app').innerHTML=`<div class="card"><div class="prog"><i style="width:${i/L.length*100}%"></i></div><div class="stmt">${esc(x[0])}</div><div class="sorter"><button class="p" data-c="0">PRM<br><small>causa</small></button><button class="r" data-c="1">RNM<br><small>resultado</small></button><button class="q" data-c="2">Sospecha de RNM<br><small>riesgo</small></button></div><div id="fb"></div></div>`;
+  $$('[data-c]').forEach(b=>b.onclick=()=>{const good=+b.dataset.c===x[1];if(good)ok++;$$('[data-c]').forEach(z=>z.disabled=true);$('#fb').innerHTML=`<div class="fb ${good?'ok':'no'}">${good?'✓ Correcto:':'✗ Es'} ${SCAT[x[1]]}.</div><div class="row"><button class="btn pri" id="nx">Siguiente ›</button></div>`;$('#nx').onclick=()=>{i++;d()}})};d()};
+ const chain=()=>{const L=shuf(CASES).slice(0,8);let i=0,pts=0;const d=()=>{if(i>=L.length){const p=pts/(L.length*2)*100;rec('chain',p);$('#app').innerHTML=`<div class="card res"><div class="big">${Math.round(p)}%</div><p>Puntaje: ${pts} de ${L.length*2} (1 punto por PRM y 1 por RNM).</p><div class="row" style="justify-content:center"><button class="btn pri" id="ag">Repetir</button><button class="btn" id="mn">Volver</button></div></div>`;$('#ag').onclick=chain;$('#mn').onclick=menu;return}
+  const C=L[i];let sp=null,sr=null;const draw=()=>{$('#app').innerHTML=`<div class="card"><div class="prog"><i style="width:${i/L.length*100}%"></i></div><div class="case">${esc(C.c)}</div><p class="lbl p">1 · Elige el PRM (causa)</p><div class="pick" id="pp">${PRM.map(p=>`<button class="${sp===p[0]?'sel':''}" data-p="${p[0]}">${esc(p[1])}</button>`).join('')}</div><p class="lbl r">2 · Elige el RNM (resultado)</p><div class="pick" id="rr">${RNM.map(r=>`<button class="${sr===r[0]?'sel':''}" data-r="${r[0]}">${esc(r[2])}<br><small style="opacity:.75">${CAT[r[1]][0]}</small></button>`).join('')}</div><div class="row"><button class="btn pri" id="ck" ${sp&&sr?'':'disabled'}>Comprobar</button></div><div id="fb"></div></div>`;
+   $$('#pp [data-p]').forEach(b=>b.onclick=()=>{sp=b.dataset.p;draw()});$$('#rr [data-r]').forEach(b=>b.onclick=()=>{sr=b.dataset.r;draw()});
+   $('#ck').onclick=()=>{const gp=C.p.includes(sp),gr=sr===C.r||(C.alt||[]).includes(sr);pts+=(gp?1:0)+(gr?1:0);$$('.pick button').forEach(b=>b.disabled=true);$$('#pp [data-p]').forEach(b=>{if(C.p.includes(b.dataset.p))b.classList.add('ok');else if(b.dataset.p===sp)b.classList.add('no')});$$('#rr [data-r]').forEach(b=>{if(b.dataset.r===C.r)b.classList.add('ok');else if(b.dataset.r===sr&&!gr)b.classList.add('no')});
+    $('#fb').innerHTML=`<div class="fb ${gp&&gr?'ok':gp||gr?'mid':'no'}">PRM ${gp?'✓':'✗'} · RNM ${gr?'✓':'✗'} — ${esc(C.e)}</div><div class="row"><button class="btn pri" id="nx">${i<L.length-1?'Siguiente caso ›':'Ver resultado'}</button></div>`;$('#ck').disabled=true;$('#nx').onclick=()=>{i++;d()}}};draw()};d()};
+ menu()}
+function mia(){const draw=()=>{$('#app').innerHTML=`<h1>Mis situaciones</h1><p class="lead">Agrega casos que veas en tus prácticas, en la farmacia o en clase. Clasifícalos con un PRM y un RNM y construye tu propio banco de situaciones. Se guardan en tu cuenta del aula.</p>
+ <div class="card"><label class="lbl" for="tx" style="display:block">Describe la situación</label><textarea id="tx" placeholder="Ej.: Paciente con levotiroxina que la toma junto con el desayuno y su TSH sigue elevada…" maxlength="400"></textarea>
+ <div class="row" style="align-items:stretch"><label style="flex:1;min-width:220px"><span class="lbl p" style="display:block">PRM (causa)</span><select id="sp"><option value="">Elige…</option>${PRM.map(p=>`<option value="${p[0]}">${esc(p[1])}</option>`).join('')}</select></label><label style="flex:1;min-width:220px"><span class="lbl r" style="display:block">RNM (resultado) o sospecha</span><select id="sr"><option value="">Elige…</option>${RNM.map(r=>`<option value="${r[0]}">${esc(r[2])} · ${CAT[r[1]][0]}</option>`).join('')}<option value="sos">Sospecha de RNM (aún sin problema de salud)</option></select></label></div>
+ <div class="row"><button class="btn pri" id="add">＋ Agregar a mis situaciones</button></div><div id="hint"></div></div>
+ <div class="mine">${D.mine.length?D.mine.map((m,i)=>`<div class="mi"><div><p>${esc(m.t)}</p><span class="tag" style="color:var(--prm)">PRM: ${esc(PN[m.p]?PN[m.p][1]:'')}</span><span class="tag" style="color:var(--rnm)">${m.r==='sos'?'Sospecha de RNM':'RNM: '+esc(RN[m.r]?RN[m.r][2]:'')}</span></div><button data-del="${i}" aria-label="Eliminar">✕</button></div>`).join(''):'<p class="lead">Aún no agregas situaciones.</p>'}</div>`;
+ $('#sp').onchange=$('#sr').onchange=()=>{const p=$('#sp').value,r=$('#sr').value;$('#hint').innerHTML=p&&r&&r!=='sos'?(PN[p][4].includes(r)?'<div class="fb ok">Relación frecuente según el mapa de la sección 1.</div>':'<div class="fb mid">Relación posible pero menos habitual: revisa que el RNM describa el resultado, no la causa.</div>'):''};
+ $('#add').onclick=()=>{const t=$('#tx').value.trim(),p=$('#sp').value,r=$('#sr').value;if(t.length<10||!p||!r){$('#hint').innerHTML='<div class="fb no">Escribe la situación (al menos 10 caracteres) y elige el PRM y el RNM.</div>';return}D.mine.unshift({t,p,r});D.mine=D.mine.slice(0,40);save();draw()};
+ $$('[data-del]').forEach(b=>b.onclick=()=>{D.mine.splice(+b.dataset.del,1);save();draw()})};draw()}
+boot();
+</script>
+</body>
+</html>

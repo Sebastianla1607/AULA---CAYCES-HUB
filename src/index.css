@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* Identidad CAYCES Premium: la paleta de acento se centraliza aquí para que
+   todos los componentes existentes usen celestes y turquesas coherentes. */
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --color-emerald-50: #effcff;
+  --color-emerald-100: #d9f8ff;
+  --color-emerald-200: #b5effb;
+  --color-emerald-300: #7de2f3;
+  --color-emerald-400: #38c7e3;
+  --color-emerald-500: #13aacd;
+  --color-emerald-600: #0785ad;
+  --color-emerald-700: #066b91;
+  --color-emerald-800: #075775;
+  --color-emerald-900: #0b4761;
+  --color-emerald-950: #082d42;
+
+  --color-teal-50: #f0fbff;
+  --color-teal-100: #d9f6ff;
+  --color-teal-200: #b3edff;
+  --color-teal-300: #7cdef8;
+  --color-teal-400: #45c7ed;
+  --color-teal-500: #20add8;
+  --color-teal-600: #138dbb;
+  --color-teal-700: #11739b;
+  --color-teal-800: #115e80;
+  --color-teal-900: #104e6b;
+  --color-teal-950: #082e43;
+
+  --color-green-50: #effcff;
+  --color-green-100: #d9f8ff;
+  --color-green-200: #b5effb;
+  --color-green-300: #7de2f3;
+  --color-green-400: #38c7e3;
+  --color-green-500: #13aacd;
+  --color-green-600: #0785ad;
+  --color-green-700: #066b91;
+  --color-green-800: #075775;
+  --color-green-900: #0b4761;
+  --color-green-950: #082d42;
+}
+
+/* Utilidades 3D para el volteo de tarjetas didácticas */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.perspective-2000 {
+  perspective: 2000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =====================  CAYCES HUB · identidad visual  ===================== */
+:root { --hub-g1:#00B9D3; --hub-g2:#00BBA7; --hub-navy:#174063; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; font-family: "Montserrat", ui-sans-serif, system-ui, sans-serif; background:#eef6f9; }
+.hub-display { font-family: Impact, "Anton", "Arial Narrow", sans-serif; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; }
+.hub-grad-text { background: linear-gradient(135deg,#00B9D3,#00BBA7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hub-app-bg {
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgba(0,185,211,.12), transparent 60%),
+    radial-gradient(900px 480px at -10% 110%, rgba(0,187,167,.10), transparent 60%),
+    #eef6f9;
+}
+.hub-sidebar {
+  background: linear-gradient(180deg,#ffffff 0%,#f4fbfd 100%);
+  border-right: 1px solid #dbe8ef;
+  box-shadow: 8px 0 30px -24px rgba(23,64,99,.45);
+}
+.hub-logo-tile {
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+  background: linear-gradient(135deg,#174063,#0a8fa8 60%,#00BBA7);
+  box-shadow: 0 10px 20px -10px rgba(10,143,168,.8), inset 0 -4px 0 rgba(0,0,0,.18);
+}
+.hub-nav { perspective: 900px; }
+.hub-nav-item {
+  --rx: 0deg; --ry: 0deg;
+  position: relative; width: 100%; display: flex; align-items: center; gap: 12px;
+  padding-top: 10px; padding-bottom: 10px; border-radius: 18px;
+  background: #ffffff; border: 1px solid #e4eff4; color: #174063;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
+  box-shadow: 0 6px 0 -2px #dcebf1, 0 12px 20px -16px rgba(23,64,99,.45);
+  transition: transform .18s ease, box-shadow .2s ease, background .2s ease;
+}
+.hub-nav-item:hover { box-shadow: 0 8px 0 -2px #cfe4ec, 0 18px 26px -16px rgba(23,64,99,.5); }
+.hub-nav-item:active { transform: translateY(3px) rotateX(var(--rx)) rotateY(var(--ry)); box-shadow: 0 2px 0 -1px #cfe4ec; }
+.hub-nav-item.is-active {
+  background: linear-gradient(135deg,#00B9D3,#00BBA7); color: #fff; border-color: transparent;
+  box-shadow: 0 7px 0 -1px #0a8fa8, 0 20px 30px -14px rgba(0,163,184,.75);
+}
+.hub-nav-item.is-active span { color: #fff !important; }
+.hub-icon-block {
+  width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none;
+  transform: translateZ(18px);
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,.16), 0 8px 14px -8px rgba(23,64,99,.6);
+  transition: transform .2s ease;
+}
+.hub-nav-item:hover .hub-icon-block { transform: translateZ(26px) scale(1.06) rotate(-4deg); }
+.hub-nav-item.is-active .hub-icon-block { background: rgba(255,255,255,.22) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+.hub-badge { font-size: 9.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; background: #e6f7fa; color: #0a8fa8; }
+.hub-nav-item.is-active .hub-badge { background: rgba(255,255,255,.25); }
+.hub-mini-card { background: linear-gradient(135deg,#174063,#0a8fa8); box-shadow: 0 14px 24px -16px rgba(23,64,99,.9); }
+.hub-float { animation: hubFloat 4s ease-in-out infinite; }
+@keyframes hubFloat { 50% { transform: translateY(-5px) rotate(2deg); } }
+.hub-header { background: rgba(255,255,255,.86); backdrop-filter: blur(12px); border-bottom: 1px solid #dbe8ef; }
+.hub-frame { display:block; width:100%; height: calc(100vh - 120px); min-height: 620px; border: 0; border-radius: 22px; background: #eef6f9; box-shadow: 0 14px 34px -20px rgba(23,64,99,.45); }
+@media (prefers-reduced-motion: reduce) { .hub-nav-item, .hub-icon-block, .hub-float { transition: none; animation: none; transform: none; } }
+
+/* ============================================================
+   MARCA CAYCES: cursor con el emblema, efecto de clic y marca de agua
+   ============================================================ */
+@media (pointer: fine) {
+  html, body {
+    cursor: url("/brand/cursor.png") 2 1, auto;
+    cursor: -webkit-image-set(url("/brand/cursor.png") 1x, url("/brand/cursor@2x.png") 2x) 2 1, auto;
+    cursor: image-set(url("/brand/cursor.png") 1x, url("/brand/cursor@2x.png") 2x) 2 1, auto;
+  }
+  a, button, [role="button"], label, select, summary, [type="checkbox"], [type="radio"], .cursor-pointer {
+    cursor: url("/brand/cursor-link.png") 2 1, pointer;
+    cursor: -webkit-image-set(url("/brand/cursor-link.png") 1x, url("/brand/cursor-link@2x.png") 2x) 2 1, pointer;
+    cursor: image-set(url("/brand/cursor-link.png") 1x, url("/brand/cursor-link@2x.png") 2x) 2 1, pointer;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"] { cursor: text; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+
+.hub-click-fx {
+  position: fixed;
+  z-index: 9999;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(0, 187, 167, 0.28) 0%, rgba(0, 185, 211, 0.12) 55%, transparent 70%);
+  box-shadow: 0 0 0 2px rgba(10, 143, 168, 0.75);
+  animation: hub-click-ring 480ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.hub-click-fx::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  background: url("/brand/emblema-azul.png") center / contain no-repeat;
+  animation: hub-click-logo 480ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes hub-click-ring {
+  0% { transform: scale(0.35); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes hub-click-logo {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  60% { opacity: 0.8; }
+  100% { transform: scale(0.9); opacity: 0; }
+}
+
+/* Marca de agua del emblema en el área de trabajo */
+.hub-watermark {
+  position: fixed;
+  right: -40px;
+  bottom: -30px;
+  width: 260px;
+  height: 260px;
+  background: url("/brand/emblema-azul.png") center / contain no-repeat;
+  opacity: 0.045;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Editor de apuntes */
+.hub-notes h1 { font-size: 1.15rem; font-weight: 800; color: #174063; margin: 0.4rem 0; }
+.hub-notes h2 { font-size: 1rem; font-weight: 800; color: #0a8fa8; margin: 0.35rem 0; }
+.hub-notes ul { list-style: disc; padding-left: 1.25rem; }
+.hub-notes ol { list-style: decimal; padding-left: 1.25rem; }
+.hub-notes blockquote { border-left: 4px solid #0a8fa8; background: #f0f9fb; padding: 4px 10px; margin: 6px 0; border-radius: 6px; color: #334155; }
+.hub-notes hr { border: 0; border-top: 2px dashed #cbd5e1; margin: 10px 0; }
+.hub-notes [data-check] { cursor: pointer; }
+
+/* Celular/tablet en horizontal: menú compacto y sin tarjeta inferior */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hub-sidebar-promo { display: none; }
+}
+
+/* Área temática de la semana (Mis clases): contorno con luces neón */
+.neon-week {
+  position: relative;
+  box-shadow: 0 0 0 2px #22d3ee, 0 0 18px 3px rgba(34, 211, 238, 0.6), 0 0 42px 8px rgba(0, 187, 167, 0.35);
+  animation: neonWeek 2.2s ease-in-out infinite;
+}
+@keyframes neonWeek {
+  0%, 100% { box-shadow: 0 0 0 2px #22d3ee, 0 0 14px 2px rgba(34, 211, 238, 0.55), 0 0 32px 6px rgba(0, 187, 167, 0.3); }
+  50% { box-shadow: 0 0 0 3px #67e8f9, 0 0 26px 6px rgba(34, 211, 238, 0.85), 0 0 56px 12px rgba(0, 187, 167, 0.45); }
+}
+@media (prefers-reduced-motion: reduce) { .neon-week { animation: none; } }
