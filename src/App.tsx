@@ -292,10 +292,19 @@ export default function App() {
     if (type === "class") {
       const cls = classes.find((c) => c.id === id);
       if (cls) {
-        setActiveClass(cls);
-        setCurrentTab("classes");
+        handleSelectClass(cls);
         return;
       }
+    }
+    if (type === "normateca") {
+      handleTabChange("normateca");
+      setNormatecaOpen({ id: Number(id), n: Date.now() });
+      return;
+    }
+    if (type === "ruta") {
+      handleTabChange("biblioteca");
+      setBibliotecaPath(id);
+      return;
     }
     if (type === "doc") {
       setCurrentTab("biblioteca");
@@ -735,31 +744,20 @@ export default function App() {
       ) : demoExpired && !isAdmin ? (
         <DemoExpiredPanel token={token || ""} fullName={user.fullName} careerName={user.careerName} onLogout={handleLogout} />
       ) : (
-    <div className="flex h-screen w-screen overflow-hidden hub-app-bg text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
-      {/* Navigation Sidebar */}
-      <Sidebar
-        currentTab={currentTab}
-        setCurrentTab={handleTabChange}
-        isCollapsed={isSidebarCollapsed}
-        setIsCollapsed={setIsSidebarCollapsed}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        isAdmin={adminUiEnabled}
-        isDemo={isDemo}
-      />
-
+    <div className="flex flex-col h-screen w-screen overflow-hidden hub-app-bg text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
       {/* Main App Content Viewport */}
       <div className="flex flex-col flex-1 h-full min-w-0 overflow-hidden">
         {/* Top Sticky Header */}
         <Header
+          onGoHome={() => handleTabChange("dashboard")}
           searchQuery={globalSearchTerm}
           setSearchQuery={setGlobalSearchTerm}
           streakDays={calcStreak(studentProgress)}
-          onQuickSimulacro={() => setCurrentTab("simulacro")}
+          onQuickSimulacro={() => handleTabChange("simulacro")}
           userName={user?.fullName}
           careerName={user?.careerName}
           careerColor={user?.careerColor}
-          onOpenProfile={() => setCurrentTab("perfil")}
+          onOpenProfile={() => handleTabChange("perfil")}
           notifications={studentProgress?.notifications || []}
           onMarkNotificationRead={handleMarkNotificationRead}
           onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
@@ -767,8 +765,9 @@ export default function App() {
           classes={classes}
           documents={documents}
           exams={exams}
-          clinicalCases={[]}
-          libraryItems={[]}
+          clinicalCases={clinicalCases}
+          libraryItems={libraryItems}
+          normatecaItems={normatecaList}
           onSearchResult={handleSearchResult}
           onToggleMobileMenu={() => setMobileMenuOpen(true)}
         />
@@ -783,7 +782,7 @@ export default function App() {
         )}
 
         {/* Dynamic Main Workspace Container */}
-        <main className="relative flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="relative flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 pb-28">
           <div className="hub-watermark" aria-hidden="true" />
           <Suspense
             fallback={
@@ -815,8 +814,10 @@ export default function App() {
               weekArea={weekArea}
               classes={classes}
               exams={exams}
+              studentProgress={studentProgress}
               onNavigateTab={handleTabChange}
               onSelectClass={handleSelectClass}
+              onStartExam={handleStartExam}
             />
           )}
 
@@ -972,10 +973,23 @@ export default function App() {
         />
       </div>
 
+      {/* Dock inferior flotante */}
+      <Sidebar
+        currentTab={currentTab}
+        setCurrentTab={handleTabChange}
+        isCollapsed={isSidebarCollapsed}
+        setIsCollapsed={setIsSidebarCollapsed}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        isAdmin={adminUiEnabled}
+        isDemo={isDemo}
+        onLogout={handleLogout}
+      />
+
       <BrandCursorFx />
       {/* Insignia de build (para verificar que la versión es nueva) */}
-      <div className="fixed bottom-2 left-2 z-[60] px-2 py-0.5 rounded-lg bg-slate-900/80 text-[9px] font-bold text-emerald-300 select-none">
-        CAYCES HUB v4.0
+      <div className="hidden xl:block fixed bottom-2 left-2 z-[35] px-2 py-0.5 rounded-lg bg-slate-900/80 text-[9px] font-bold text-emerald-300 select-none">
+        CAYCES HUB v4.11
       </div>
     </div>
       )}

@@ -213,3 +213,5 @@ body { -webkit-tap-highlight-color: transparent; font-family: "Montserrat", ui-s
   50% { box-shadow: 0 0 0 3px #67e8f9, 0 0 26px 6px rgba(34, 211, 238, 0.85), 0 0 56px 12px rgba(0, 187, 167, 0.45); }
 }
 @media (prefers-reduced-motion: reduce) { .neon-week { animation: none; } }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

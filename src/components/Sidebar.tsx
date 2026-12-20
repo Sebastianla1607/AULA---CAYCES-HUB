@@ -1,9 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Video,
-  ChevronLeft,
-  ChevronRight,
   Flame as BanqueoIcon,
   CalendarDays,
   Timer,
@@ -11,8 +9,17 @@ import {
   Landmark,
   Compass,
   GraduationCap,
-  Lock,
   BookOpenCheck,
+  LogOut,
+  Plus,
+  FileText,
+  TrendingUp,
+  UserCircle,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Check,
+  Zap,
 } from "lucide-react";
 
 export type NavTab =
@@ -43,45 +50,79 @@ interface SidebarProps {
   onCloseMobile?: () => void;
   isAdmin?: boolean;
   isDemo?: boolean;
+  onLogout?: () => void;
 }
 
 type NavItem = {
   id: string;
   alias?: string;
   label: string;
+  shortLabel: string;
   hint: string;
   icon: React.ElementType;
-  tone: string; // gradiente del bloque 3D del icono
+  tone: string;
   badge?: string | null;
 };
 
-// Menú CAYCES HUB: claro, directo y con bloques 3D que reaccionan al cursor.
 const NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", label: "Panel principal", hint: "Tu resumen", icon: LayoutDashboard, tone: "from-[#00B9D3] to-[#00BBA7]" },
-  { id: "mis-clases", label: "Mis clases", hint: "Clases de tus docentes", icon: GraduationCap, tone: "from-[#174063] to-[#00B9D3]", badge: "Nuevo" },
-  { id: "classes", alias: "live-classes", label: "Videoteca", hint: "Videos educativos por área", icon: Video, tone: "from-[#0a8fa8] to-[#00B9D3]" },
-  { id: "calendario", label: "Mi calendario", hint: "Agenda del periodo", icon: CalendarDays, tone: "from-[#1f7ea8] to-[#00B9D3]" },
-  { id: "banqueo", label: "Jueves de banqueo", hint: "Práctica intensiva", icon: BanqueoIcon, tone: "from-[#f59e0b] to-[#f97316]" },
-  { id: "simulacro", label: "Simulacro", hint: "100 preguntas", icon: Timer, tone: "from-[#ef4f5f] to-[#f97393]" },
-  { id: "biblioteca", label: "Normas MINSA", hint: "Direcciones del MINSA", icon: Landmark, tone: "from-[#174063] to-[#0a8fa8]", badge: "Rutas" },
-  { id: "normateca", label: "Normateca MINSA", hint: "Normas interactivas", icon: BookOpenCheck, tone: "from-[#174063] to-[#00B9D3]", badge: "Nuevo" },
-  { id: "areas", label: "Áreas temáticas", hint: "Investigación y más", icon: Compass, tone: "from-[#00BBA7] to-[#12b886]", badge: "Nuevo" },
+  { id: "dashboard", label: "Panel principal", shortLabel: "Panel", hint: "Tu resumen", icon: LayoutDashboard, tone: "from-[#00B9D3] to-[#00BBA7]" },
+  { id: "mis-clases", label: "Mis clases", shortLabel: "Mis clases", hint: "Clases de tus docentes", icon: GraduationCap, tone: "from-[#174063] to-[#00B9D3]", badge: "NUEVO" },
+  { id: "classes", alias: "live-classes", label: "Videoteca", shortLabel: "Videoteca", hint: "Videos educativos por área", icon: Video, tone: "from-[#0a8fa8] to-[#00B9D3]" },
+  { id: "calendario", label: "Mi calendario", shortLabel: "Calendario", hint: "Agenda del periodo", icon: CalendarDays, tone: "from-[#1f7ea8] to-[#00B9D3]" },
+  { id: "banqueo", label: "Jueves de banqueo", shortLabel: "Banqueo", hint: "Práctica intensiva", icon: BanqueoIcon, tone: "from-[#f59e0b] to-[#f97316]" },
+  { id: "simulacro", label: "Simulacro", shortLabel: "Simulacro", hint: "100 preguntas", icon: Timer, tone: "from-[#ef4f5f] to-[#f97393]" },
+  { id: "biblioteca", label: "Normas MINSA", shortLabel: "MINSA", hint: "Direcciones del MINSA", icon: Landmark, tone: "from-[#174063] to-[#0a8fa8]", badge: "RUTAS" },
+  { id: "normateca", label: "Normateca MINSA", shortLabel: "Normateca", hint: "Normas interactivas", icon: BookOpenCheck, tone: "from-[#174063] to-[#00B9D3]", badge: "NUEVO" },
+  { id: "areas", label: "Áreas temáticas", shortLabel: "Áreas", hint: "Investigación y más", icon: Compass, tone: "from-[#00BBA7] to-[#12b886]", badge: "NUEVO" },
 ];
+
+type QuickShortcut = {
+  id: string;
+  label: string;
+  tab: string;
+  icon: React.ElementType;
+};
+
+const QUICK_OPTIONS: QuickShortcut[] = [
+  { id: "q-normas", label: "Normas MINSA", tab: "biblioteca", icon: FileText },
+  { id: "q-videoteca", label: "Videoteca", tab: "classes", icon: Video },
+  { id: "q-perfil", label: "Mi Progreso", tab: "perfil", icon: TrendingUp },
+  { id: "q-clases", label: "Mis Clases", tab: "mis-clases", icon: GraduationCap },
+  { id: "q-banqueo", label: "Banqueo", tab: "banqueo", icon: BanqueoIcon },
+  { id: "q-simulacro", label: "Simulacro", tab: "simulacro", icon: Timer },
+  { id: "q-normateca", label: "Normateca", tab: "normateca", icon: BookOpenCheck },
+  { id: "q-calendario", label: "Calendario", tab: "calendario", icon: CalendarDays },
+  { id: "q-cuenta", label: "Mi Cuenta", tab: "perfil", icon: UserCircle },
+];
+
+const QUICK_STORAGE_KEY = "cayces_dock_quick_v1";
+const DEFAULT_QUICK_IDS = ["q-normas", "q-videoteca", "q-perfil", "q-clases", "q-banqueo"];
 
 export const Sidebar: React.FC<SidebarProps> = ({
   currentTab,
   setCurrentTab,
   onSelectTab,
-  isCollapsed,
-  setIsCollapsed,
-  collapsed,
-  onToggleCollapse,
-  mobileOpen = false,
   onCloseMobile,
   isAdmin = false,
   isDemo = false,
+  onLogout,
 }) => {
-  const isMenuCollapsed = isCollapsed ?? collapsed ?? false;
+  // Pestaña lateral estilo iPhone (plegada por defecto para no tapar contenido)
+  const [quickRailOpen, setQuickRailOpen] = useState(false);
+  const [quickPickerOpen, setQuickPickerOpen] = useState(false);
+  const [quickIds, setQuickIds] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(QUICK_STORAGE_KEY) || "null");
+      if (Array.isArray(saved) && saved.length > 0) return saved.slice(0, 5);
+    } catch { /* ignore */ }
+    return DEFAULT_QUICK_IDS;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(QUICK_STORAGE_KEY, JSON.stringify(quickIds));
+    } catch { /* ignore */ }
+  }, [quickIds]);
 
   const handleSelect = (id: string) => {
     if (setCurrentTab) setCurrentTab(id);
@@ -89,122 +130,226 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (onCloseMobile) onCloseMobile();
   };
 
-  const handleToggle = () => {
-    if (setIsCollapsed) setIsCollapsed((prev) => !prev);
-    if (onToggleCollapse) onToggleCollapse();
+  const toggleQuickId = (id: string) => {
+    setQuickIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.length > 1 ? prev.filter((x) => x !== id) : prev;
+      }
+      return [...prev, id].slice(-5);
+    });
   };
 
   const baseItems: NavItem[] = isDemo
     ? NAV_ITEMS.map((it) => (it.id === "mis-clases" ? { ...it, hint: "Solo inscritos", badge: "🔒" } : it))
     : NAV_ITEMS;
+
   const items: NavItem[] = isAdmin
-    ? [...baseItems, { id: "admin", label: "Administración", hint: "Panel del director", icon: ShieldCheck, tone: "from-[#0f2e48] to-[#174063]" }]
+    ? [...baseItems, { id: "admin", label: "Administración", shortLabel: "Admin", hint: "Panel del director", icon: ShieldCheck, tone: "from-[#0f2e48] to-[#174063]" }]
     : baseItems;
 
-  // Inclinación 3D suave que sigue al cursor (solo en equipos con mouse).
-  const handleTilt = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--rx", `${(-y * 10).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${(x * 12).toFixed(2)}deg`);
-  };
-  const resetTilt = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.currentTarget.style.setProperty("--rx", "0deg");
-    e.currentTarget.style.setProperty("--ry", "0deg");
-  };
+  const quickShortcuts = quickIds
+    .map((id) => QUICK_OPTIONS.find((q) => q.id === id))
+    .filter(Boolean) as QuickShortcut[];
 
   return (
     <>
-      {/* Fondo del menú móvil */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-[#0f2e48]/40 backdrop-blur-xs lg:hidden" onClick={onCloseMobile} />
-      )}
-
-      <aside
-        className={`hub-sidebar flex flex-col text-[#14344f] transition-all duration-300 z-50 ${
-          isMenuCollapsed ? "w-[92px]" : "w-72"
-        } ${mobileOpen ? "fixed top-0 left-0 h-full shadow-2xl" : "relative lg:flex hidden md:flex"}`}
+      {/* ==================== DOCK FLOTANTE UNIFICADO (MÓVIL + TABLET + DESKTOP) ==================== */}
+      <nav
+        aria-label="Navegación principal"
+        className="fixed bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-40 max-w-[96vw]"
       >
-        {/* Marca */}
-        <div className="flex items-center justify-between gap-2 px-4 pt-5 pb-4">
-          <button
-            id="brand-header"
-            onClick={() => handleSelect("dashboard")}
-            className="flex items-center gap-3 min-w-0 text-left"
-            title="CAYCES HUB"
-          >
-            <span className="hub-logo-tile shrink-0">
-              <img src="/cayces-hub-logo.png" alt="CAYCES" className="h-9 w-9 object-contain" />
-            </span>
-            {!isMenuCollapsed && (
-              <span className="flex flex-col min-w-0">
-                <span className="hub-display text-[26px] leading-none text-[#174063] truncate">
-                  CAYCES <span className="hub-grad-text">HUB</span>
-                </span>
-                <span className="text-[11px] font-bold tracking-[0.12em] text-[#5d7487] uppercase truncate">
-                  Preparación SERUMS
-                </span>
-              </span>
-            )}
-          </button>
-          <button
-            id="collapse-sidebar-btn"
-            onClick={handleToggle}
-            className="hidden md:flex items-center justify-center w-8 h-8 rounded-xl bg-white shadow-[0_6px_14px_-8px_rgba(23,64,99,.5)] text-[#174063] hover:text-[#00a3b8] transition-colors shrink-0"
-            title={isMenuCollapsed ? "Expandir menú" : "Colapsar menú"}
-          >
-            {isMenuCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
-        </div>
-
-        {!isMenuCollapsed && (
-          <p className="px-6 pb-2 text-[10px] font-extrabold tracking-[0.18em] text-[#8aa1b3] uppercase">Menú</p>
-        )}
-
-        {/* Navegación 3D */}
-        <nav className="flex-1 px-3 pb-4 space-y-2 overflow-y-auto hub-nav">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentTab === item.id || (item.alias && currentTab === item.alias);
-            return (
-              <button
-                key={item.id}
-                id={`sidebar-nav-${item.id}`}
-                onClick={() => handleSelect(item.id)}
-                onMouseMove={handleTilt}
-                onMouseLeave={resetTilt}
-                title={isMenuCollapsed ? item.label : undefined}
-                className={`hub-nav-item group ${isActive ? "is-active" : ""} ${isMenuCollapsed ? "justify-center px-2" : "px-3"}`}
-              >
-                <span className={`hub-icon-block bg-gradient-to-br ${item.tone}`}>
-                  <Icon className="w-5 h-5 text-white drop-shadow" />
-                </span>
-                {!isMenuCollapsed && (
-                  <span className="flex-1 min-w-0 text-left">
-                    <span className="flex items-center gap-2">
-                      <span className="text-[14px] font-extrabold truncate">{item.label}</span>
-                      {item.badge && <span className="hub-badge">{item.badge}</span>}
+        <div className="flex items-center rounded-[26px] bg-white/92 backdrop-blur-xl border border-[#dbe8ef] shadow-[0_18px_42px_-12px_rgba(23,64,99,0.34)] px-2 sm:px-3 py-1.5">
+          {/* Contenedor deslizable en móvil/tablet: cada botón reserva espacio superior propio para su badge */}
+          <div className="flex items-end gap-0.5 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-1 snap-x snap-mandatory touch-pan-x">
+            {items.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentTab === item.id || (item.alias && currentTab === item.alias);
+              return (
+                <button
+                  key={item.id}
+                  id={`sidebar-nav-${item.id}`}
+                  type="button"
+                  onClick={() => handleSelect(item.id)}
+                  title={`${item.label} — ${item.hint}`}
+                  className={`group relative snap-start shrink-0 flex flex-col items-center justify-end min-w-[58px] sm:min-w-[66px] px-1.5 pt-3 pb-1 rounded-2xl transition-all duration-200 cursor-pointer ${
+                    isActive
+                      ? "bg-cyan-50/90 text-[#0a8fa8]"
+                      : "text-[#5d7487] hover:text-[#174063] hover:bg-slate-50/90"
+                  }`}
+                >
+                  {/* Badge 100% dentro de los límites del botón (cero recorte en overflow) */}
+                  {item.badge && (
+                    <span
+                      className={`absolute top-0.5 right-0.5 z-10 px-1.5 py-[1px] rounded-full text-[7.5px] sm:text-[8px] font-black leading-tight tracking-wide shadow-xs whitespace-nowrap border border-white ${
+                        item.badge === "RUTAS"
+                          ? "bg-[#174063] text-white"
+                          : item.badge === "🔒"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-gradient-to-r from-[#00B9D3] to-[#00BBA7] text-white"
+                      }`}
+                    >
+                      {item.badge}
                     </span>
-                    <span className="block text-[11px] font-semibold text-[#6b8296] truncate">{item.hint}</span>
+                  )}
+                  <span
+                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center bg-gradient-to-br ${item.tone} shadow-[inset_0_-3px_0_rgba(0,0,0,0.18),0_6px_14px_-6px_rgba(23,64,99,0.5)] transition-transform duration-200 group-hover:scale-105 ${
+                      isActive ? "ring-2 ring-[#00B9D3] ring-offset-2" : "opacity-90 group-hover:opacity-100"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white drop-shadow" />
                   </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                  <span
+                    className={`mt-1 text-[9.5px] sm:text-[10px] leading-tight whitespace-nowrap ${
+                      isActive ? "font-extrabold text-[#174063]" : "font-semibold"
+                    }`}
+                  >
+                    {item.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        {!isMenuCollapsed && (
-          <div className="hub-sidebar-promo mx-4 mb-5 rounded-2xl hub-mini-card p-3 flex items-center gap-3">
-            <img src="/cayces-hub-lobo.png" alt="Lobo CAYCES" className="w-12 h-12 object-contain hub-float" />
-            <p className="text-[11px] font-bold leading-snug text-white">
-              Estudia un poco cada día.
-              <span className="block font-semibold text-white/80">¡Tu plaza SERUMS te espera!</span>
-            </p>
+          {/* Separador + Salir (siempre accesible al extremo derecho del dock) */}
+          {onLogout && (
+            <>
+              <div className="h-10 w-px bg-slate-200/90 mx-1 sm:mx-1.5 shrink-0" />
+              <div className="py-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  title="Cerrar sesión"
+                  className="flex flex-col items-center justify-end min-w-[46px] sm:min-w-[52px] px-1.5 pt-3 pb-1 rounded-2xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                >
+                  <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-[inset_0_-3px_0_rgba(0,0,0,0.18),0_6px_14px_-6px_rgba(225,29,72,0.5)]">
+                    <LogOut className="w-4 h-4 text-white" />
+                  </span>
+                  <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold leading-tight">Salir</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </nav>
+
+      {/* ==================== ACCESOS RÁPIDOS LATERALES ESTILO iOS / DYNAMIC EDGE ==================== */}
+      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center">
+        {/* Pestaña compacta pegada al borde derecho cuando está contraída (no tapa contenido) */}
+        {!quickRailOpen ? (
+          <button
+            type="button"
+            onClick={() => setQuickRailOpen(true)}
+            title="Abrir accesos rápidos"
+            aria-label="Abrir accesos rápidos"
+            className="group flex flex-col items-center gap-1.5 py-3 pl-1.5 pr-1 rounded-l-2xl bg-white/85 backdrop-blur-xl border border-r-0 border-[#cbdbe4] shadow-[-6px_4px_20px_-8px_rgba(23,64,99,0.35)] hover:bg-white hover:pl-2.5 transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-3.5 h-3.5 text-[#0a8fa8] group-hover:-translate-x-0.5 transition-transform" />
+            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#174063] to-[#00B9D3] flex items-center justify-center shadow-xs">
+              <Zap className="w-3.5 h-3.5 text-white" />
+            </span>
+            <span className="w-1 h-4 rounded-full bg-slate-300/90 group-hover:bg-[#00B9D3] transition-colors" />
+          </button>
+        ) : (
+          <div className="relative mr-2 rounded-[24px] bg-white/90 backdrop-blur-xl border border-[#dbe8ef] shadow-[0_18px_40px_-10px_rgba(23,64,99,0.35)] p-2 flex flex-col items-center gap-1.5 animate-[fadeSlideIn_.2s_ease-out]">
+            {/* Encabezado / botón contraer */}
+            <button
+              type="button"
+              onClick={() => {
+                setQuickRailOpen(false);
+                setQuickPickerOpen(false);
+              }}
+              title="Ocultar accesos rápidos"
+              className="w-9 h-7 rounded-xl bg-slate-100/80 hover:bg-slate-200/80 text-slate-500 hover:text-[#174063] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            <span className="text-[8.5px] font-black uppercase tracking-wider text-slate-400">
+              Rápido
+            </span>
+
+            {/* Lista de 5 accesos rápidos */}
+            {quickShortcuts.map((qs) => {
+              const QIcon = qs.icon;
+              const isActive = currentTab === qs.tab;
+              return (
+                <button
+                  key={qs.id}
+                  type="button"
+                  onClick={() => {
+                    handleSelect(qs.tab);
+                    setQuickRailOpen(false);
+                  }}
+                  title={qs.label}
+                  className={`group relative w-10 h-10 rounded-2xl border flex items-center justify-center transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-gradient-to-br from-[#00B9D3] to-[#00BBA7] text-white border-transparent shadow-md"
+                      : "bg-slate-50/90 hover:bg-cyan-50 text-[#174063] border-slate-200 hover:border-[#00B9D3]"
+                  }`}
+                >
+                  <QIcon className="w-4 h-4" />
+                  {/* Tooltip lateral en desktop */}
+                  <span className="hidden md:block pointer-events-none opacity-0 group-hover:opacity-100 absolute right-12 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#174063] text-white text-[10px] font-bold shadow-lg transition-opacity">
+                    {qs.label}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Botón + para personalizar */}
+            <button
+              type="button"
+              onClick={() => setQuickPickerOpen((v) => !v)}
+              title="Personalizar accesos rápidos"
+              className={`w-10 h-10 rounded-2xl border border-dashed flex items-center justify-center transition-colors cursor-pointer ${
+                quickPickerOpen
+                  ? "border-[#0a8fa8] bg-cyan-50 text-[#0a8fa8]"
+                  : "border-slate-300 bg-white hover:border-[#00B9D3] text-slate-500 hover:text-[#0a8fa8]"
+              }`}
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+
+            {/* Selector flotante al costado del rail */}
+            {quickPickerOpen && (
+              <div className="absolute right-16 bottom-0 w-56 rounded-2xl bg-white border border-slate-200 shadow-2xl p-3 z-50">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-extrabold text-[#174063]">Accesos rápidos (máx. 5)</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuickPickerOpen(false)}
+                    className="p-1 rounded-lg hover:bg-slate-100 text-slate-400"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="space-y-1 max-h-56 overflow-y-auto">
+                  {QUICK_OPTIONS.map((opt) => {
+                    const active = quickIds.includes(opt.id);
+                    const OIcon = opt.icon;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => toggleQuickId(opt.id)}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                          active ? "bg-cyan-50 text-[#174063]" : "text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <OIcon className="w-3.5 h-3.5 text-[#0a8fa8]" />
+                          {opt.label}
+                        </span>
+                        {active && <Check className="w-3.5 h-3.5 text-[#0a8fa8]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
-      </aside>
+      </div>
     </>
   );
 };

@@ -151,7 +151,19 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialEmai
   useEffect(() => {
     try {
       const q = new URLSearchParams(window.location.search);
-      if (q.has("admin") || window.location.hash === "#admin") setStep("admin");
+      if (q.has("admin") || window.location.hash === "#admin") {
+        setStep("admin");
+        return;
+      }
+      const rawCareer = (q.get("carrera") || q.get("career") || "").trim().toLowerCase();
+      if (rawCareer) {
+        const matched = CAREERS.find((c) => c.slug === rawCareer);
+        if (matched) {
+          setCareer(matched);
+          setStep("login");
+          setLoginError("");
+        }
+      }
     } catch { /* noop */ }
   }, []);
   const openAdminAccess = () => {
@@ -203,6 +215,14 @@ const goBack = () => {
     if (step === "login" || step === "register" || step === "success" || step === "admin") {
       setStep("select");
       setCareer(null);
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("carrera") || url.searchParams.has("career")) {
+          url.searchParams.delete("carrera");
+          url.searchParams.delete("career");
+          window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+        }
+      } catch { /* noop */ }
     }
   };
 
