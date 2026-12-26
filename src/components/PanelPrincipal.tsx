@@ -15,11 +15,13 @@ import {
   ListChecks,
   PenLine,
   PlayCircle,
+  Radio,
   Rocket,
   Timer,
   Video,
 } from "lucide-react";
 import { ClassItem, Exam, StudentProgressData } from "../types";
+import type { LiveSession } from "../lib/liveApi";
 import { parseDate } from "../lib/dates";
 import { normalizeClassThematicArea } from "../lib/classCatalog";
 
@@ -31,6 +33,7 @@ interface Props {
   weekArea?: string | null;
   classes: ClassItem[];
   exams?: Exam[];
+  liveSessions?: LiveSession[];
   studentProgress?: StudentProgressData | null;
   onNavigateTab: (tab: string) => void;
   onSelectClass: (c: ClassItem) => void;
@@ -47,6 +50,7 @@ const GRUPOS: { id: string; titulo: string; subtitulo: string; icon: any; tone: 
     icon: PlayCircle,
     tone: "from-[#174063] to-[#00B9D3]",
     secciones: [
+      { tab: "en-vivo", label: "Clases en vivo (Zoom)", hint: "Entra al Zoom dentro del aula", icon: Radio, tone: "from-red-600 to-rose-500" },
       { tab: "mis-clases", label: "Mis clases", hint: "Clases de tus docentes", icon: GraduationCap, tone: "from-[#174063] to-[#00B9D3]" },
       { tab: "classes", label: "Videoteca", hint: "Videos educativos por área", icon: Video, tone: "from-[#0a8fa8] to-[#00B9D3]" },
       { tab: "biblioteca", label: "Normas MINSA", hint: "Rutas por Dirección del MINSA", icon: Landmark, tone: "from-[#174063] to-[#0a8fa8]" },
@@ -70,7 +74,7 @@ const GRUPOS: { id: string; titulo: string; subtitulo: string; icon: any; tone: 
 
 const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
-type Evento = { id: string; tipo: "clase" | "examen" | "simulacro"; titulo: string; fecha: Date; clase?: ClassItem; exam?: Exam };
+type Evento = { id: string; tipo: "clase" | "examen" | "simulacro" | "zoom"; titulo: string; fecha: Date; clase?: ClassItem; exam?: Exam; isLive?: boolean };
 
 type PendingActivity = {
   id: string;
@@ -79,6 +83,7 @@ type PendingActivity = {
   title: string;
   subtitle: string;
   dateLabel?: string;
+  isLive?: boolean;
   clase?: ClassItem;
   exam?: Exam;
   targetTab?: string;
@@ -93,6 +98,7 @@ const inicioSemana = (d: Date) => {
 const mismoDia = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 const estiloEvento = {
+  zoom: { cls: "bg-red-50 text-red-700 border-red-200", icon: Radio, label: "Zoom en vivo" },
   clase: { cls: "bg-cyan-50 text-cyan-800 border-cyan-200", icon: Video, label: "Clase" },
   examen: { cls: "bg-violet-50 text-violet-800 border-violet-200", icon: FileSpreadsheet, label: "Examen" },
   simulacro: { cls: "bg-rose-50 text-rose-700 border-rose-200", icon: Timer, label: "Simulacro" },
@@ -106,6 +112,7 @@ export const PanelPrincipal: React.FC<Props> = ({
   weekArea,
   classes,
   exams = [],
+  liveSessions = [],
   studentProgress,
   onNavigateTab,
   onSelectClass,
@@ -118,6 +125,13 @@ export const PanelPrincipal: React.FC<Props> = ({
 
   const eventos = useMemo(() => {
     const list: Evento[] = [];
+    liveSessions
+      .filter((s) => s.status !== "cancelada")
+      .forEach((s) => {
+        const d = new Date(s.startsAt);
+        if (Number.isNaN(d.getTime())) return;
+        list.push({ id: `z-${s.id}`, tipo: "zoom", titulo: s.title, fecha: d, isLive: s.status === "en_vivo" });
+      });
     classes.forEach((c) => {
       const d = parseDate(c.date);
       if (!d) return;
@@ -132,13 +146,30 @@ export const PanelPrincipal: React.FC<Props> = ({
       list.push({ id: `s-${e.id}`, tipo: "simulacro", titulo: e.title, fecha: d, exam: e });
     });
     return list;
-  }, [classes, exams]);
+  }, [liveSessions, classes, exams]);
 
   // Actividades semanales pendientes (Calificadas vs De práctica)
   const pendingActivities = useMemo<PendingActivity[]>(() => {
     const doneExamIds = new Set((studentProgress?.examResults || []).map((r) => String(r.examId)));
     const classProg = studentProgress?.classProgress || {};
     const list: PendingActivity[] = [];
+
+    liveSessions
+      .filter((s) => s.status === "en_vivo" || s.status === "programada")
+      .slice(0, 3)
+      .forEach((s) => {
+        const hh = new Date(s.startsAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" });
+        list.push({
+          id: `zoom-${s.id}`,
+          category: "practica",
+          kindLabel: s.status === "en_vivo" ? "EN VIVO AHORA" : "Zoom programado",
+          title: s.title,
+          subtitle: s.teacherName || "Clase en vivo por Zoom",
+          dateLabel: s.status === "en_vivo" ? "En curso" : `${hh} h`,
+          isLive: s.status === "en_vivo",
+          targetTab: "en-vivo",
+        });
+      });
 
     // 1. Simulacros abiertos pendientes
     exams.forEach((e: any) => {
@@ -207,7 +238,7 @@ export const PanelPrincipal: React.FC<Props> = ({
     });
 
     return list;
-  }, [classes, exams, studentProgress, weekArea]);
+  }, [liveSessions, classes, exams, studentProgress, weekArea]);
 
   const filteredActivities = useMemo(() => {
     if (activityFilter === "todas") return pendingActivities;
@@ -231,7 +262,8 @@ export const PanelPrincipal: React.FC<Props> = ({
   };
 
   const abrirEvento = (e: Evento) => {
-    if (e.clase) onSelectClass(e.clase);
+    if (e.tipo === "zoom") onNavigateTab("en-vivo");
+    else if (e.clase) onSelectClass(e.clase);
     else if (e.exam && onStartExam) onStartExam(e.exam);
     else onNavigateTab("simulacro");
   };
@@ -247,7 +279,7 @@ export const PanelPrincipal: React.FC<Props> = ({
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_355px] gap-6 items-start">
         {/* ==================== COLUMNA IZQUIERDA ==================== */}
         <div className="space-y-5 min-w-0">
-          {/* Saludo */}
+          {/* Saludo (mantiene identidad azul/turquesa CAYCES) */}
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#174063] via-[#0a8fa8] to-[#00BBA7] p-6 md:p-7 text-white shadow-xl">
             <div className="relative z-10 space-y-2.5 md:pr-44">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">¡Hola, {userName}! 👋</h1>
@@ -387,7 +419,7 @@ export const PanelPrincipal: React.FC<Props> = ({
               })}
             </div>
             <div className="mt-3 flex flex-wrap gap-3 text-[11px] font-semibold text-slate-500">
-              {(["clase", "examen", "simulacro"] as const).map((t) => {
+              {(["zoom", "clase", "examen", "simulacro"] as const).map((t) => {
                 const st = estiloEvento[t];
                 return (
                   <span key={t} className="inline-flex items-center gap-1">
@@ -459,10 +491,12 @@ export const PanelPrincipal: React.FC<Props> = ({
                     >
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span
-                          className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
-                            isCal
-                              ? "bg-violet-50 text-violet-700 border-violet-200"
-                              : "bg-cyan-50 text-[#0a8fa8] border-cyan-200"
+                          className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${
+                            act.isLive
+                              ? "bg-red-600 text-white border-red-600 animate-pulse"
+                              : isCal
+                                ? "bg-violet-50 text-violet-700 border-violet-200"
+                                : "bg-cyan-50 text-[#0a8fa8] border-cyan-200"
                           }`}
                         >
                           {act.kindLabel}

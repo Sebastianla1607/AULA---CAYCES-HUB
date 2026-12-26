@@ -11,14 +11,17 @@ import {
   CheckCircle2,
   Calendar as CalendarIcon,
   Layers,
+  Radio,
 } from "lucide-react";
 import { ClassItem, Exam, StudentExamResult } from "../types";
+import type { LiveSession } from "../lib/liveApi";
 
 type ViewMode = "month" | "list";
 
 interface CalendarioViewProps {
   classes: ClassItem[];
   exams?: Exam[];
+  liveSessions?: LiveSession[];
   studentExamResults?: StudentExamResult[];
   onNavigateTab?: (tab: string) => void;
   onSelectClass?: (classItem: ClassItem) => void;
@@ -40,6 +43,7 @@ function isSameDay(a: Date | null, b: Date | null): boolean {
 export const CalendarioView: React.FC<CalendarioViewProps> = ({
   classes,
   exams = [],
+  liveSessions = [],
   studentExamResults = [],
   onNavigateTab,
   onSelectClass,
@@ -52,13 +56,34 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
     const list: Array<{
       id: string;
       classId?: string;
-      type: "class" | "classExam" | "exam" | "result" | "banqueo";
+      type: "class" | "classExam" | "exam" | "result" | "banqueo" | "zoom";
       title: string;
       date: Date | null;
       time?: string;
       area?: string;
       done?: boolean;
+      isLive?: boolean;
     }> = [];
+
+    // Clases en vivo por Zoom
+    liveSessions
+      .filter((s) => s.status !== "cancelada")
+      .forEach((s) => {
+        const d = new Date(s.startsAt);
+        if (Number.isNaN(d.getTime())) return;
+        const t1 = d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" });
+        const t2 = new Date(s.endsAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" });
+        list.push({
+          id: `zoom-${s.id}`,
+          type: "zoom",
+          title: s.status === "en_vivo" ? `EN VIVO: ${s.title}` : `Zoom: ${s.title}`,
+          date: d,
+          time: `${t1} – ${t2}`,
+          area: s.moduleName || s.teacherName || "Zoom en vivo",
+          done: s.status === "finalizada",
+          isLive: s.status === "en_vivo",
+        });
+      });
 
     // Clases (Mis clases y Videoteca) con fecha: se sincronizan solas al publicarse.
     classes.forEach((c) => {
@@ -126,9 +151,13 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
     });
 
     return list.filter((e) => e.date !== null).sort((a, b) => (a.date! > b.date! ? 1 : -1));
-  }, [classes, exams, studentExamResults]);
+  }, [classes, exams, liveSessions, studentExamResults]);
 
   const openEvent = (ev: { id: string; classId?: string; type: string }) => {
+    if (ev.type === "zoom") {
+      if (onNavigateTab) onNavigateTab("en-vivo");
+      return;
+    }
     if ((ev.type === "class" || ev.type === "classExam") && onSelectClass) {
       const cls = classes.find((c) => c.id === (ev.classId || ev.id));
       if (cls) { onSelectClass(cls); return; }
@@ -146,6 +175,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   const nextMonth = () => setCursor(new Date(year, month + 1, 1));
 
   const eventIcon = (type: string) => {
+    if (type === "zoom") return <Radio className="w-3.5 h-3.5" />;
     if (type === "class") return <Video className="w-3.5 h-3.5" />;
     if (type === "exam" || type === "classExam") return <FileSpreadsheet className="w-3.5 h-3.5" />;
     if (type === "result") return <CheckCircle2 className="w-3.5 h-3.5" />;
@@ -153,6 +183,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   };
 
   const typeColor: Record<string, string> = {
+    zoom: "bg-red-50 text-red-700 border-red-200",
     class: "bg-emerald-50 text-emerald-700 border-emerald-200",
     exam: "bg-purple-50 text-purple-700 border-purple-200",
     classExam: "bg-sky-50 text-sky-700 border-sky-200",
@@ -164,7 +195,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   const eventsInList = events.filter((e) => e.date && e.date.getMonth() === month && e.date.getFullYear() === year);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto pb-28">
       {/* Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#174063] via-[#0a8fa8] to-[#00BBA7] p-6 md:p-8 text-white border border-slate-800 shadow-xl">
         <div className="absolute top-0 right-0 -mt-12 -mr-12 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
@@ -253,7 +284,9 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           onClick={() => {
                             openEvent(ev);
                           }}
-                          className={`rounded-lg border px-1.5 py-0.5 text-[9px] font-bold truncate cursor-pointer hover:opacity-80 ${typeColor[ev.type]}`}
+                          className={`rounded-lg border px-1.5 py-0.5 text-[9px] font-bold truncate cursor-pointer hover:opacity-80 ${
+                            ev.type === "zoom" && !ev.isLive ? "bg-cyan-50 text-[#0a8fa8] border-cyan-200" : typeColor[ev.type]
+                          }`}
                           title={ev.title}
                         >
                           {ev.title}
@@ -286,7 +319,9 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 }}
                 className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/60 hover:border-emerald-400 hover:shadow-sm transition-all p-3.5 cursor-pointer"
               >
-                <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${typeColor[ev.type]}`}>
+                <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
+                  ev.type === "zoom" && !ev.isLive ? "bg-cyan-50 text-[#0a8fa8] border-cyan-200" : typeColor[ev.type]
+                }`}>
                   {eventIcon(ev.type)}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -311,6 +346,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
       {/* Leyenda */}
       <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-500">
+        <span className="inline-flex items-center gap-1.5"><Radio className="w-3.5 h-3.5 text-red-600" /> Zoom en vivo</span>
         <span className="inline-flex items-center gap-1.5"><Video className="w-3.5 h-3.5 text-emerald-600" /> Clases</span>
         <span className="inline-flex items-center gap-1.5"><FileSpreadsheet className="w-3.5 h-3.5 text-sky-600" /> Exámenes post clase</span>
         <span className="inline-flex items-center gap-1.5"><FileSpreadsheet className="w-3.5 h-3.5 text-purple-600" /> Simulacros</span>

@@ -20,6 +20,7 @@ import {
   Mic,
   MicOff,
   Landmark,
+  ShieldCheck,
 } from "lucide-react";
 import { StudentNotification } from "../types";
 import type { ClassItem, MaterialDocument, Exam, ClinicalCase, LibraryItem } from "../types";
@@ -41,6 +42,8 @@ interface HeaderProps {
   careerColor?: string;
   onLogout?: () => void;
   onOpenProfile?: () => void;
+  onOpenAdmin?: () => void;
+  devAdminHref?: string | null;
   notifications?: StudentNotification[];
   onMarkNotificationRead?: (id: string) => void;
   onMarkAllNotificationsRead?: () => void;
@@ -74,6 +77,8 @@ export const Header: React.FC<HeaderProps> = ({
   careerName,
   careerColor = "#0a8fa8",
   onOpenProfile,
+  onOpenAdmin,
+  devAdminHref,
   notifications = [],
   onMarkNotificationRead,
   onMarkAllNotificationsRead,
@@ -391,8 +396,32 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
 
-      {/* Derecha: Simulacro Rápido, Racha, Notificaciones, Perfil */}
+      {/* Derecha: Panel Admin, Simulacro Rápido, Racha, Notificaciones, Perfil */}
       <div className="flex items-center gap-2 shrink-0">
+        {onOpenAdmin && (
+          <button
+            id="header-admin-btn"
+            type="button"
+            onClick={onOpenAdmin}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-white bg-gradient-to-r from-[#0f2e48] to-[#174063] hover:brightness-110 rounded-xl transition-all shadow-sm cursor-pointer"
+            title="Abrir Panel de Administración"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-cyan-300" />
+            <span className="hidden sm:inline">Panel Admin</span>
+            <span className="sm:hidden">Admin</span>
+          </button>
+        )}
+        {!onOpenAdmin && devAdminHref && (
+          <a
+            href={devAdminHref}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-extrabold text-[#174063] bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 rounded-xl transition-all shadow-2xs"
+            title="El Panel Admin corre en el puerto 3001 (npm run admin)"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0a8fa8]" />
+            <span className="hidden sm:inline">Abrir Admin (:3001)</span>
+            <span className="sm:hidden">Admin :3001</span>
+          </a>
+        )}
         {onQuickSimulacro && (
           <button
             id="quick-simulacro-btn"

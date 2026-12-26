@@ -7,8 +7,9 @@ import { DemoCountdown, DemoExpiredPanel, MisClasesLocked } from "./components/D
 import { BrandCursorFx } from "./components/BrandCursorFx";
 import { RelatedToast, rutasDesactivadas } from "./components/RelatedToast";
 import { buildIndex, suggest, RUTAS_MINSA, type RelatedItem, type Suggestion } from "./lib/related";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, Radio, Video, X } from "lucide-react";
 import { api, AuthUser } from "./lib/api";
+import { liveApi, type LiveSession } from "./lib/liveApi";
 
 import {
   ThematicSegment,
@@ -54,6 +55,7 @@ const BanqueoView = lazy(async () => ({ default: (await import("./components/Ban
 const ProfileView = lazy(async () => ({ default: (await import("./components/ProfileView")).ProfileView }));
 const CalendarioView = lazy(async () => ({ default: (await import("./components/CalendarioView")).CalendarioView }));
 const SimulacroView = lazy(async () => ({ default: (await import("./components/SimulacroView")).SimulacroView }));
+const ClasesEnVivoView = lazy(async () => ({ default: (await import("./components/ClasesEnVivoView")).ClasesEnVivoView }));
 const AdminPanelView = lazy(async () => ({ default: (await import("./components/AdminPanelView")).AdminPanelView }));
 
 const ZERO_METRICS: PerformanceMetrics = {
@@ -186,6 +188,12 @@ export default function App() {
     setUser(u);
     setToken(t);
     setIsAdmin(Boolean(u.isAdmin));
+    try {
+      const q = new URLSearchParams(window.location.search);
+      if (u.isAdmin && import.meta.env.VITE_ENABLE_ADMIN === "true" && (q.has("admin") || window.location.hash === "#admin")) {
+        setCurrentTab("admin");
+      }
+    } catch { /* noop */ }
     api
       .getStudentProgress(t)
       .then((res) => {
@@ -332,7 +340,16 @@ export default function App() {
   };
 
   // Navigation State
-  const [currentTab, setCurrentTab] = useState<string>("dashboard");
+  const [currentTab, setCurrentTab] = useState<string>(() => {
+    try {
+      const t = new URLSearchParams(window.location.search).get("tab")?.trim().toLowerCase();
+      if (t === "en-vivo" || t === "zoom" || t === "clases-en-vivo") return "en-vivo";
+      if (t) return t;
+    } catch { /* noop */ }
+    return "dashboard";
+  });
+  const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
+  const [liveBannerDismissedId, setLiveBannerDismissedId] = useState<string | null>(null);
   const [aprendeSection, setAprendeSection] = useState<"tarjetas" | "casos" | "juegos" | undefined>(undefined);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
 
@@ -440,6 +457,7 @@ export default function App() {
       "aprende-jugando:tarjetas": "dashboard", "aprende-jugando:casos": "dashboard", "aprende-jugando:juegos": "dashboard",
       clases: "classes", "live-classes": "classes", videoteca: "classes", "mis_clases": "mis-clases", misclases: "mis-clases", library: "biblioteca", normas: "biblioteca", "normas-minsa": "biblioteca",
       "areas-tematicas": "areas", "normateca-minsa": "normateca", diapositivas: "normateca",
+      "clases-en-vivo": "en-vivo", "en_vivo": "en-vivo", zoom: "en-vivo",
     };
     tab = legacyTargets[target] || target;
     if (trial && (tab === "biblioteca" || tab === "library" || tab === "areas" || tab === "normateca")) {
@@ -679,6 +697,30 @@ export default function App() {
     api.getAreaSemana(token).then((d) => setWeekArea(d?.area || null)).catch(() => {});
   }, [token, user?.id]);
 
+  // Sesiones Zoom en vivo (actualización al iniciar y cada 60 s para mostrar el banner rojo en tiempo real).
+  useEffect(() => {
+    if (!token || !user) {
+      setLiveSessions([]);
+      return;
+    }
+    let active = true;
+    const fetchLive = () => {
+      liveApi
+        .liveSessions(token)
+        .then((r) => { if (active) setLiveSessions(r.sessions || []); })
+        .catch(() => {});
+    };
+    fetchLive();
+    const id = window.setInterval(fetchLive, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [token, user?.id]);
+
+  const liveNowSessions = useMemo(() => liveSessions.filter((s) => s.status === "en_vivo"), [liveSessions]);
+  const primaryLive = liveNowSessions[0] || null;
+
   const handleSetWeekArea = (area: string | null) => {
     if (!token || !isAdmin) return;
     const prev = weekArea;
@@ -758,6 +800,12 @@ export default function App() {
           careerName={user?.careerName}
           careerColor={user?.careerColor}
           onOpenProfile={() => handleTabChange("perfil")}
+          onOpenAdmin={adminUiEnabled ? () => handleTabChange("admin") : undefined}
+          devAdminHref={
+            import.meta.env.DEV && isAdmin && !adminUiEnabled && typeof window !== "undefined"
+              ? `${window.location.protocol}//${window.location.hostname}:3001/?admin`
+              : null
+          }
           notifications={studentProgress?.notifications || []}
           onMarkNotificationRead={handleMarkNotificationRead}
           onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
@@ -778,6 +826,56 @@ export default function App() {
               🎁 Estás en tu <b>demo de 48 horas</b> — accede a todo menos <b>Mis clases</b>. ¡Aprovéchala!
             </p>
             <DemoCountdown expiresAt={user.demoExpiresAt} onExpire={() => setDemoExpired(true)} />
+          </div>
+        )}
+
+        {primaryLive && liveBannerDismissedId !== primaryLive.id && (
+          <div
+            role="region"
+            aria-label="Clase en vivo por Zoom"
+            className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#b5effb] bg-gradient-to-r from-[#174063]/15 via-[#e0f6fa] to-white px-4 sm:px-6 lg:px-8 py-1.5 text-[#174063] shadow-2xs"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping" />
+                EN VIVO
+              </span>
+              <p className="text-xs font-extrabold text-[#174063] truncate">
+                {primaryLive.title}
+                <span className="hidden sm:inline font-semibold text-slate-600">
+                  {" "}· {new Date(primaryLive.startsAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" })} –{" "}
+                  {new Date(primaryLive.endsAt).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", timeZone: "America/Lima" })}
+                </span>
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {!primaryLive.linkRestricted && (primaryLive.zoomJoinUrl || primaryLive.zoomMeetingId) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.location.assign(`/zoom-sala?sessionId=${encodeURIComponent(primaryLive.id)}&title=${encodeURIComponent(primaryLive.title)}`)
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#174063] to-[#0a8fa8] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-xs hover:brightness-110 transition cursor-pointer"
+                >
+                  <Video className="h-3 w-3" /> Entrar al Zoom
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleTabChange("en-vivo")}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#b5effb] bg-white px-2.5 py-1 text-[11px] font-bold text-[#174063] hover:bg-cyan-50 transition cursor-pointer"
+              >
+                <Radio className="h-3 w-3 text-[#0a8fa8]" /> Ver sala
+              </button>
+              <button
+                type="button"
+                onClick={() => setLiveBannerDismissedId(primaryLive.id)}
+                aria-label="Ocultar aviso en vivo"
+                className="rounded-lg p-1 text-slate-400 hover:bg-cyan-100/70 hover:text-[#174063] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         )}
 
@@ -814,10 +912,18 @@ export default function App() {
               weekArea={weekArea}
               classes={classes}
               exams={exams}
+              liveSessions={liveSessions}
               studentProgress={studentProgress}
               onNavigateTab={handleTabChange}
               onSelectClass={handleSelectClass}
               onStartExam={handleStartExam}
+            />
+          )}
+
+          {currentTab === "en-vivo" && token && (
+            <ClasesEnVivoView
+              token={token}
+              userRole={isAdmin ? "admin" : (user as any)?.role}
             />
           )}
 
@@ -905,6 +1011,7 @@ export default function App() {
             <CalendarioView
               classes={classes}
               exams={exams}
+              liveSessions={liveSessions}
               studentExamResults={studentProgress?.examResults || []}
               onNavigateTab={handleTabChange}
               onSelectClass={handleSelectClass}
@@ -983,13 +1090,18 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
         isAdmin={adminUiEnabled}
         isDemo={isDemo}
+        liveNowCount={liveNowSessions.length}
+        classes={classes}
+        exams={exams}
+        normatecaItems={normatecaList}
+        onOpenMaterial={handleSearchResult}
         onLogout={handleLogout}
       />
 
       <BrandCursorFx />
-      {/* Insignia de build (para verificar que la versión es nueva) */}
-      <div className="hidden xl:block fixed bottom-2 left-2 z-[35] px-2 py-0.5 rounded-lg bg-slate-900/80 text-[9px] font-bold text-emerald-300 select-none">
-        CAYCES HUB v4.11
+      {/* Insignia de build (solo pantallas 2XL para no tocar el dock) */}
+      <div className="hidden 2xl:block fixed bottom-2 left-3 z-[35] px-2 py-0.5 rounded-lg bg-slate-900/75 text-[9px] font-bold text-emerald-300 select-none pointer-events-none">
+        CAYCES HUB v4.13 · Zoom
       </div>
     </div>
       )}

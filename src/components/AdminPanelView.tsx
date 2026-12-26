@@ -25,6 +25,7 @@ import { BankQuestionPicker, type BankQuestion } from "./admin/BankQuestionPicke
 import { ClassExamsEditor, type EditableExam } from "./admin/ClassExamsEditor";
 import { CohortsPanel } from "./admin/CohortsPanel";
 import { AdminDemoPagos } from "./admin/AdminDemoPagos";
+import { AdminEnVivo } from "./admin/AdminEnVivo";
 import { parseGift, downloadGiftTemplate } from "../lib/giftImport";
 import { CLASS_THEMATIC_AREAS, normalizeClassThematicArea } from "../lib/classCatalog";
 import {
@@ -125,6 +126,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ token, onChanged
     { id: "carreras", label: "🎓 Carreras" },
     { id: "grupos", label: "👥 Grupos" },
     { id: "contenido", label: "📚 Clases" },
+    { id: "en-vivo", label: "🎥 Clases en vivo (Zoom)" },
     { id: "docentes", label: "👨‍🏫 Docentes" },
     { id: "banco", label: "🧠 Banco de Preguntas" },
     { id: "simulacros", label: "📅 Simulacros" },
@@ -632,6 +634,7 @@ export const AdminPanelView: React.FC<AdminPanelViewProps> = ({ token, onChanged
       {tab === "docentes" && <AdminTeachers token={token!} onChanged={() => api.adminListTeachers(token!).then(r => setTeachers(r.teachers || [])).catch(() => {})} />}
       {tab === "banco" && <AdminBancoPreguntas token={token!} />}
       {tab === "banqueo" && <AdminBanqueoSesiones token={token!} />}
+      {tab === "en-vivo" && <AdminEnVivo token={token!} />}
       {tab === "reportes" && <AdminReportes token={token!} />}
       {tab === "auditoria" && <AdminAuditLogView token={token!} />}
       {tab === "simulacros" && <AdminSimulacros token={token!} areas={areas} />}

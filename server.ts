@@ -15,6 +15,7 @@ import {
   getAppSettings, saveAppSettings, PAYMENT_SETTING_KEYS, getPaymentSettings, listCohorts, saveCohort, deleteCohort, DEMO_HOURS,
 } from "./db.ts";
 import { createAutomationRouter } from "./automationApi.ts";
+import { ensureLiveTables, registerLiveRoutes } from "./live.ts";
 const dbModule: any = dbReal;
 console.log("[DB] Configuración de MySQL/Hostinger detectada.");
 
@@ -166,6 +167,9 @@ const PORT = Number(process.env.PORT || 3000);
 // SIN ADMIN_ENABLED, por lo que todas las rutas /api/admin/* responden 404.
 const ADMIN_ENABLED = process.env.ADMIN_ENABLED === "true";
 
+// El webhook de Zoom necesita el cuerpo exacto para validar su firma HMAC.
+app.use("/api/zoom/webhook", express.raw({ type: "*/*", limit: "1mb" }));
+
 // Las imágenes del acceso se suben como data URL desde el panel privado.
 // El endpoint aplica además su propio límite de 2.5 MB y solo acepta formatos
 // raster seguros; este límite permite recibir la codificación base64.
@@ -177,7 +181,12 @@ app.use((req, res, next) => {
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-DNS-Prefetch-Control", "off");
-  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), fullscreen=*, autoplay=*, picture-in-picture=*");
+  res.setHeader(
+    "Permissions-Policy",
+    req.path.startsWith("/zoom-sala")
+      ? "camera=(self), microphone=(self), geolocation=(), fullscreen=*, autoplay=*, picture-in-picture=*"
+      : "camera=(), microphone=(), geolocation=(), fullscreen=*, autoplay=*, picture-in-picture=*"
+  );
   if (process.env.NODE_ENV === "production") {
     res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
@@ -2307,14 +2316,22 @@ app.post("/api/admin/users/:id/password", requireAdmin, async (req, res) => {
 // API: AI Tutor Chat for Normative / Clinical Health Questions
 // Fallback curated questions builder based on thematic segmentation and attached content
 async function startServer() {
+  registerLiveRoutes(app, { getPool, requireAuth, requireAdmin, audit });
+
   // Rutas API desconocidas responden JSON 404 (nunca el HTML del SPA)
   app.use("/api", (_req: express.Request, res: express.Response) => {
     res.status(404).json({ success: false, message: "No encontrado." });
   });
 
   if (process.env.NODE_ENV !== "production") {
+    // Sirve páginas estáticas en public/*/index.html (Normas MINSA, Áreas temáticas, etc.)
+    // antes de que Vite intercepte la ruta como SPA y duplique la app dentro del iframe.
+    app.use(express.static(path.join(process.cwd(), "public")));
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: process.env.PORT === "3001" ? { port: 24679 } : undefined,
+      },
       appType: "spa",
     });
     app.use(vite.middlewares);
@@ -2355,6 +2372,9 @@ const BIND_HOST = process.env.PORT ? "0.0.0.0" : "127.0.0.1";
           "[DB] MySQL/Hostinger NO disponible. Revisa DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y DB_NAME. El login no funcionará hasta que la conexión se restablezca."
         );
       } else {
+        void ensureLiveTables(getPool).catch((err: any) => {
+          console.error("[live] Error asegurando tablas de clases en vivo:", err?.message || err);
+        });
         console.log("[DB] Conexión a MySQL/Hostinger establecida correctamente. ✅");
       }
     });

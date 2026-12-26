@@ -1,18 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  Stethoscope,
-  HeartPulse,
-  Smile,
-  Baby,
-  Pill,
-  Dna,
-  Apple,
-  Microscope,
-  Brain,
-  HandHeart,
   ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
   User,
   Mail,
   Lock,
@@ -23,127 +11,149 @@ import {
   CheckCircle2,
   GraduationCap,
   Sparkles,
-  Building2,
   ExternalLink,
+  Eye,
+  EyeOff,
+  LogIn,
+  UserPlus,
+  KeyRound,
+  Gift,
 } from "lucide-react";
-import { CAREERS, Career } from "../data/careers";
+import { CAREERS } from "../data/careers";
 import { api, AuthUser } from "../lib/api";
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  HeartPulse,
-  Smile,
-  Baby,
-  Pill,
-  Dna,
-  Apple,
-  Microscope,
-  Stethoscope,
-  Brain,
-  HandHeart,
-};
-
-// Cada posición corresponde a una fotografía dentro del mosaico 5 × 2.
-// Así se conserva una sola imagen optimizada sin repetir diez descargas.
-// Versiones ligeras (800x600) de las imágenes de carrera para que el deslizamiento sea fluido en el celular.
-// Si el administrador cambia una imagen, su versión ("v") ya no coincide y se usa la nueva original.
-const OPTIMIZED_CAREER_IMAGES: Record<string, string> = {
-  "biologia": "2026-11-01T18:02:06.000Z",
-  "enfermeria": "2026-11-01T17:24:07.000Z",
-  "farmacia-bioquimica": "2026-11-01T18:02:11.000Z",
-  "medicina": "2026-11-01T18:02:24.000Z",
-  "nutricion": "2026-11-01T18:02:20.000Z",
-  "obstetricia": "2026-11-01T18:01:59.000Z",
-  "odontologia": "2026-11-01T18:01:54.000Z",
-  "psicologia": "2026-11-02T13:23:39.000Z",
-  "tecnologia-medica": "2026-11-02T15:50:40.000Z",
-  "trabajo-social": "2026-11-02T15:49:11.000Z"
-};
-
-const CAREER_IMAGE_POSITION: Record<string, string> = {
-  enfermeria: "0% 0%",
-  odontologia: "25% 0%",
-  obstetricia: "50% 0%",
-  "farmacia-bioquimica": "75% 0%",
-  biologia: "100% 0%",
-  nutricion: "0% 100%",
-  "tecnologia-medica": "25% 100%",
-  medicina: "50% 100%",
-  "trabajo-social": "75% 100%",
-  psicologia: "100% 100%",
-};
-
-type AuthStep = "select" | "login" | "register" | "success" | "admin";
+type AuthStep = "login" | "register" | "success" | "admin";
 
 interface AuthViewProps {
   onAuthenticated: (user: AuthUser, token: string) => void;
   initialEmail?: string;
 }
 
-interface CareerAuthHeaderProps {
-  career: Career;
-  imageUrl?: string;
-  title: string;
-  subtitle: string;
-  backLabel: string;
-  onBack: () => void;
-}
+const SUPPORT_WA = "51973020673";
+const BRAND = "#174063";
+const BRAND_TEAL = "#0a8fa8";
 
-const CareerAuthHeader: React.FC<CareerAuthHeaderProps> = ({ career, imageUrl, title, subtitle, backLabel, onBack }) => (
-  <section className="relative min-h-[248px] overflow-hidden bg-slate-950 p-6 sm:p-8 text-white">
-    <div
-      className="absolute inset-0 bg-cover"
-      style={{
-        backgroundImage: imageUrl ? `url("${imageUrl}")` : "url('/encaps-career-cards-v1.png')",
-        backgroundSize: imageUrl ? "cover" : "500% 200%",
-        backgroundPosition: imageUrl ? "center" : (CAREER_IMAGE_POSITION[career.slug] || "0% 0%"),
-      }}
-    />
-    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/15" />
-    <div className="relative z-10 flex h-full min-h-[200px] flex-col justify-between">
-      <button onClick={onBack} className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-white/90 transition-colors hover:text-white">
-        <ArrowLeft className="h-3.5 w-3.5" /> {backLabel}
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-[#0a8fa8] focus:bg-white focus:outline-none focus:ring-4 focus:ring-cyan-100";
+
+const Field: React.FC<{ label: string; icon: React.ElementType; children: React.ReactNode; hint?: string }> = ({ label, icon: Icon, children, hint }) => (
+  <div>
+    <label className="mb-1.5 block text-xs font-bold text-slate-600">{label}</label>
+    <div className="relative">
+      <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      {children}
+    </div>
+    {hint && <p className="mt-1 text-[11px] text-slate-400">{hint}</p>}
+  </div>
+);
+
+const PasswordInput: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  autoComplete: string;
+  minLength?: number;
+}> = ({ value, onChange, placeholder = "••••••••", autoComplete, minLength }) => {
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <input
+        type={show ? "text" : "password"}
+        required
+        minLength={minLength}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`${inputClass} pr-11`}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </>
+  );
+};
+
+/** Panel de marca: imagen clara de CAYCES + SERUMS (sin fotos oscuras). */
+const BrandPanel: React.FC<{ onLogoTap: () => void }> = ({ onLogoTap }) => (
+  <aside className="relative hidden min-h-screen w-1/2 xl:w-[56%] overflow-hidden lg:flex lg:flex-col bg-[linear-gradient(160deg,#f2fbfe_0%,#d9f3fa_45%,#b4e6f3_100%)]">
+    {/* Formas suaves de fondo */}
+    <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-white/70 blur-3xl" />
+    <div className="pointer-events-none absolute bottom-[-10rem] right-[-8rem] h-[34rem] w-[34rem] rounded-full bg-[#00B9D3]/25 blur-3xl" />
+    <div className="pointer-events-none absolute bottom-[12%] right-[2%] h-[30rem] w-[30rem] rounded-full border-[32px] border-white/45" />
+    <img src="/brand/emblema-azul.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-10 w-72 opacity-[0.04]" />
+
+    <div className="relative z-10 flex items-center gap-3 p-10 2xl:p-14">
+      <button type="button" onClick={onLogoTap} className="hub-logo-tile" aria-label="CAYCES HUB">
+        <img src="/cayces-hub-logo.png" alt="CAYCES" className="h-9 w-9 object-contain" />
       </button>
       <div>
-        <span className="inline-flex items-center rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold tracking-wide text-white backdrop-blur-sm">
-          {career.shortName}
-        </span>
-        <h2 className="mt-3 text-2xl font-black leading-tight tracking-tight sm:text-3xl">{title}</h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-100">{subtitle}</p>
+        <p className="hub-display text-2xl leading-none text-[#174063]">
+          CAYCES <span className="hub-grad-text">HUB</span>
+        </p>
+        <p className="mt-1 text-xs font-semibold text-slate-500">Preparación SERUMS • Salud</p>
       </div>
     </div>
-  </section>
+
+    <div className="relative z-10 flex flex-1 items-center px-10 pb-24 2xl:px-14">
+      <div className="relative z-10 max-w-[18rem] xl:max-w-[21rem] 2xl:max-w-md">
+        <span className="inline-flex items-center gap-2 rounded-full bg-[#174063] px-3.5 py-1.5 text-[11px] font-extrabold tracking-[0.14em] text-cyan-200">
+          <Sparkles className="h-3.5 w-3.5" /> EXAMEN SERUMS
+        </span>
+        <h1 className="mt-5 text-3xl font-black leading-[1.05] tracking-tight text-[#0f2e48] xl:text-4xl 2xl:text-5xl">
+          Tu plaza SERUMS
+          <br />
+          empieza <span className="text-[#0a8fa8]">aquí.</span>
+        </h1>
+        <p className="mt-4 max-w-sm text-base leading-relaxed text-slate-600">
+          Clases en vivo, simulacros y normativa MINSA en un solo lugar, para todas las carreras de salud.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          {["Clases en vivo", "Simulacros", "Normativa MINSA"].map((t) => (
+            <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white/70 px-3 py-1.5 text-xs font-bold text-[#174063] shadow-sm backdrop-blur-sm">
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#0a8fa8]" /> {t}
+            </span>
+          ))}
+        </div>
+      </div>
+      <img
+        src="/cayces-wolf-support.png"
+        alt="Lobo CAYCES, mascota de la academia"
+        className="pointer-events-none absolute bottom-0 right-[-8%] h-[60%] xl:right-[-3%] xl:h-[84%] max-h-[880px] w-auto object-contain object-bottom drop-shadow-[0_30px_40px_rgba(23,64,99,0.28)]"
+      />
+    </div>
+  </aside>
 );
 
 export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialEmail }) => {
-  const [step, setStep] = useState<AuthStep>("select");
-  const [career, setCareer] = useState<Career | null>(null);
+  const [step, setStep] = useState<AuthStep>("login");
   const [loginEmail, setLoginEmail] = useState(initialEmail || "");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [pendingEmail, setPendingEmail] = useState("");
   const [registerData, setRegisterData] = useState({
     fullName: "",
     email: "",
     phone: "",
+    careerSlug: "",
     password: "",
     confirmPassword: "",
-    // Honeypot field (hidden from humans, filled by bots)
+    acceptData: false,
+    // Honeypot (oculto para personas, lo llenan los bots)
     website: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [loginImages, setLoginImages] = useState<Record<string, string>>({});
   const [requestingTrial, setRequestingTrial] = useState(false);
-
-  useEffect(() => {
-    api.getLoginImages()
-      .then((response) => setLoginImages(response.images || {}))
-      .catch(() => setLoginImages({}));
-  }, []);
+  const [preselectedCareer, setPreselectedCareer] = useState<(typeof CAREERS)[number] | null>(null);
 
   // ===== Acceso de administrador (oculto para los alumnos) =====
-  // Se abre con ?admin en la URL, tocando 5 veces el logo o con el escudo discreto del pie.
+  // Se abre con ?admin en la URL, tocando 3 veces el logo o con el escudo discreto del pie.
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [adminError, setAdminError] = useState("");
@@ -159,16 +169,27 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialEmai
       if (rawCareer) {
         const matched = CAREERS.find((c) => c.slug === rawCareer);
         if (matched) {
-          setCareer(matched);
-          setStep("login");
-          setLoginError("");
+          setPreselectedCareer(matched);
+          setRegisterData((prev) => ({ ...prev, careerSlug: matched.slug }));
         }
       }
     } catch { /* noop */ }
   }, []);
+
+  const clearPreselectedCareer = () => {
+    setPreselectedCareer(null);
+    setRegisterData((prev) => ({ ...prev, careerSlug: "" }));
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("carrera") || url.searchParams.has("career")) {
+        url.searchParams.delete("carrera");
+        url.searchParams.delete("career");
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      }
+    } catch { /* noop */ }
+  };
   const openAdminAccess = () => {
     setAdminError("");
-    setCareer(null);
     setStep("admin");
   };
   const handleLogoTap = () => {
@@ -195,41 +216,11 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthenticated, initialEmai
     }
   };
 
-  const activeCareer = useMemo(() => career, [career]);
-  const careerImage = (careerItem: Career) => {
-    const original = loginImages[careerItem.slug] || "";
-    const optimizedVersion = OPTIMIZED_CAREER_IMAGES[careerItem.slug];
-    if (original && optimizedVersion) {
-      try {
-        const version = new URL(original, window.location.origin).searchParams.get("v");
-        if (version === optimizedVersion) return `/login-opt/${careerItem.slug}.jpg`;
-      } catch { /* usa la original */ }
-    }
-    return original;
-  };
-  const heroImage = loginImages.hero || "/encaps-hero-careers-v1.png";
-
-const goBack = () => {
+  const goBack = () => {
     setError("");
-    setSuccessMessage("");
-    if (step === "login" || step === "register" || step === "success" || step === "admin") {
-      setStep("select");
-      setCareer(null);
-      try {
-        const url = new URL(window.location.href);
-        if (url.searchParams.has("carrera") || url.searchParams.has("career")) {
-          url.searchParams.delete("carrera");
-          url.searchParams.delete("career");
-          window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-        }
-      } catch { /* noop */ }
-    }
-  };
-
-  const handleSelectCareer = (c: Career) => {
-    setCareer(c);
-    setStep("login");
     setLoginError("");
+    setSuccessMessage("");
+    setStep("login");
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -237,7 +228,7 @@ const goBack = () => {
     setLoginError("");
     setLoading(true);
     try {
-      const res = await api.login({ email: loginEmail, password: loginPassword });
+      const res = await api.login({ email: loginEmail.trim(), password: loginPassword });
       onAuthenticated(res.user, res.token);
     } catch (err: any) {
       if (err?.message?.toLowerCase().includes("activad") || err?.message?.toLowerCase().includes("whatsapp")) {
@@ -255,26 +246,30 @@ const goBack = () => {
     setError("");
     setSuccessMessage("");
 
-    // Honeypot check: if filled, it's a bot
     if (registerData.website) {
-      // Silently succeed but don't create account (bot detected)
       setSuccessMessage("Cuenta registrada correctamente. Nuestro equipo se ha puesto en contacto con usted vía WhatsApp para activar su cuenta.");
       setStep("success");
       return;
     }
-
+    if (!registerData.careerSlug) {
+      setError("Selecciona tu carrera.");
+      return;
+    }
     if (registerData.password !== registerData.confirmPassword) {
       setError("Las contraseñas no coinciden.");
       return;
     }
-    if (!career) return;
+    if (!registerData.acceptData) {
+      setError("Debes aceptar el tratamiento de tus datos personales para crear tu cuenta.");
+      return;
+    }
     setLoading(true);
     try {
-      const res = await api.register({
-        fullName: registerData.fullName,
-        email: registerData.email,
-        phone: registerData.phone,
-        careerSlug: career.slug,
+      await api.register({
+        fullName: registerData.fullName.trim(),
+        email: registerData.email.trim(),
+        phone: registerData.phone.trim(),
+        careerSlug: registerData.careerSlug,
         password: registerData.password,
       });
       setSuccessMessage("Cuenta registrada exitosamente. Nuestro equipo se pondrá en contacto vía WhatsApp para activar su cuenta.");
@@ -290,94 +285,27 @@ const goBack = () => {
     if (requestingTrial) return;
     setRequestingTrial(true);
     try {
-      // El panel recibirá una solicitud pendiente; el mensaje conserva los
-      // datos reales escritos por la persona, sin textos de ejemplo.
       await api.requestFreeTrial(registerData.email);
     } catch {
-      // WhatsApp sigue siendo la vía de contacto aunque la red falle justo
-      // antes de registrar la solicitud en el panel.
+      // WhatsApp sigue siendo la vía de contacto aunque la red falle.
     } finally {
       setRequestingTrial(false);
       const message = `Hola, soy ${registerData.fullName.trim()}. Me registré con el número ${registerData.phone.trim()} y quiero solicitar mi prueba gratuita de la nueva plataforma CAYCES.`;
-      window.open(`https://wa.me/51973020673?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
     }
   };
 
+  const isWide = step === "success";
+
   // ======================= RENDER =======================
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-slate-950 text-slate-100 font-sans antialiased">
-      {/* Hero comercial: la imagen tiene espacio limpio a la izquierda para conservar legibilidad. */}
-      <div
-        className="hidden xl:flex flex-col justify-between w-[43%] min-h-screen p-10 2xl:p-14 relative overflow-hidden bg-slate-950 bg-cover bg-[65%_center]"
-        style={{ backgroundImage: `url("${heroImage}")` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-slate-950/30" />
+    <div className="flex min-h-screen w-full overflow-x-hidden bg-white font-sans text-slate-800 antialiased">
+      <BrandPanel onLogoTap={handleLogoTap} />
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={handleLogoTap} className="hub-logo-tile" aria-label="CAYCES HUB">
-              <img src="/cayces-hub-logo.png" alt="CAYCES" className="h-9 w-9 object-contain" />
-            </button>
-            <div>
-              <p className="hub-display text-2xl leading-none">
-                CAYCES <span className="hub-grad-text">HUB</span>
-              </p>
-              <p className="text-xs text-slate-300 font-semibold mt-1">Preparación SERUMS • Salud</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 max-w-lg space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-extrabold tracking-wide text-emerald-200 backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5" /> CAYCES HUB · PREPARACIÓN SERUMS
-          </div>
-          <h1 className="text-4xl 2xl:text-5xl font-black leading-[1.06] tracking-tight">
-            Tu carrera merece una preparación <span className="text-emerald-300">extraordinaria.</span>
-          </h1>
-          <p className="text-base leading-relaxed text-slate-200/85">
-            Todo tu material de preparación profesional, organizado para estudiar con claridad y seguridad.
-          </p>
-          <ul className="grid gap-2.5 text-sm text-slate-200 sm:grid-cols-2">
-            {[
-              "Clases grabadas y documentos de apoyo",
-              "Simulacros tipo ENCAPS y exámenes",
-              "Normas MINSA por Direcciones",
-              "Áreas temáticas y repaso de banqueo",
-              "Base legal y normativa MINSA",
-              "Material organizado por especialidad",
-            ].map((t) => (
-              <li key={t} className="flex items-center gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="grid grid-cols-3 gap-2.5 pt-1">
-            {[['10', 'carreras'], ['24/7', 'aula virtual'], ['100%', 'a tu ritmo']].map(([value, label]) => (
-              <div key={label} className="rounded-2xl border border-white/10 bg-white/10 px-3 py-3 backdrop-blur-sm">
-                <p className="text-lg font-black text-white">{value}</p>
-                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-300">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-2 text-xs text-slate-500">
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Ministerio de Salud del Perú • EdTech Plataforma</span>
-        </div>
-      </div>
-
-      {/* Auth panel */}
-      <div className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 xl:px-10 py-8 overflow-y-auto bg-slate-100 text-slate-800 relative">
-        <div className="pointer-events-none absolute hidden lg:block -top-32 -right-32 h-96 w-96 rounded-full bg-sky-200/50 blur-3xl" />
-        <div className="pointer-events-none absolute hidden lg:block -bottom-32 -left-24 h-80 w-80 rounded-full bg-emerald-200/40 blur-3xl" />
-        <div className="w-full max-w-5xl relative z-10">
-          {/* Mobile brand */}
-          <div className="lg:hidden flex items-center justify-center gap-2.5 mb-6">
+      <main className="relative flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 pb-28 pt-10 sm:px-8 lg:py-10">
+        <div className={`relative z-10 w-full ${isWide ? "max-w-4xl" : "max-w-md"}`}>
+          {/* Marca en celular */}
+          <div className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
             <button type="button" onClick={handleLogoTap} className="hub-logo-tile" aria-label="CAYCES HUB">
               <img src="/cayces-hub-logo.png" alt="CAYCES" className="h-9 w-9 object-contain" />
             </button>
@@ -385,135 +313,65 @@ const goBack = () => {
               <p className="hub-display text-2xl leading-none text-[#174063]">
                 CAYCES <span className="hub-grad-text">HUB</span>
               </p>
-              <p className="text-[11px] font-semibold text-slate-500 mt-1">Preparación SERUMS • Salud</p>
+              <p className="mt-1 text-[11px] font-semibold text-slate-500">Preparación SERUMS • Salud</p>
             </div>
           </div>
 
-          {/* ============ STEP: SELECT CAREER ============ */}
-          {step === "select" && (
+          {/* ============ INGRESO ============ */}
+          {step === "login" && (
             <div>
-              <div className="mb-6 rounded-[2rem] border border-slate-200 bg-white/80 p-5 sm:p-7 shadow-xl shadow-slate-200/50 overflow-hidden relative">
-                <div className="absolute right-0 top-0 h-28 w-52 bg-gradient-to-bl from-emerald-100 via-cyan-50 to-transparent" />
-                <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-emerald-300 text-[11px] font-bold mb-3">
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  CAYCES HUB
-                    </div>
-                    <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                      Elige tu <span className="text-emerald-600">carrera</span> y empieza.
-                    </h2>
-                    <p className="text-sm sm:text-base text-slate-500 mt-2 max-w-xl">
-                      Una experiencia de preparación hecha para tu profesión y tu meta profesional.
-                    </p>
-                  </div>
-                  <div className="inline-flex items-center gap-2 rounded-2xl bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 border border-emerald-100">
-                    <Sparkles className="h-4 w-4" /> Selecciona y continúa
-                  </div>
+              {preselectedCareer && (
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-bold text-[#174063]">
+                  <GraduationCap className="h-3.5 w-3.5 text-[#0a8fa8]" />
+                  <span>Carrera: {preselectedCareer.name}</span>
+                  <button
+                    type="button"
+                    onClick={clearPreselectedCareer}
+                    aria-label="Quitar filtro de carrera"
+                    className="ml-0.5 rounded-full px-1 text-slate-400 transition-colors hover:bg-white hover:text-slate-700"
+                  >
+                    ×
+                  </button>
                 </div>
-              </div>
+              )}
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0a8fa8]">Aula virtual</p>
+              <h2 className="mt-1 text-3xl font-black tracking-tight text-[#0f2e48]">Inicia sesión</h2>
+              <p className="mt-1.5 text-sm text-slate-500">Ingresa con el correo y la contraseña de tu cuenta CAYCES HUB.</p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {CAREERS.map((c) => {
-                  const customImage = careerImage(c);
-                  return (
-                    <button
-                      key={c.slug}
-                      onClick={() => handleSelectCareer(c)}
-                      className="group relative overflow-hidden rounded-[1.55rem] border border-slate-200 bg-white text-left shadow-sm transition-[transform,box-shadow,border-color] duration-300 [touch-action:manipulation] lg:hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-emerald-200"
-                      style={{ ["--career" as string]: c.color }}
+              <form onSubmit={handleLogin} className="mt-8 space-y-4">
+                <Field label="Correo electrónico" icon={Mail}>
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="tu@correo.com"
+                    className={inputClass}
+                  />
+                </Field>
+
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="block text-xs font-bold text-slate-600">Contraseña</label>
+                    <a
+                      href={`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent("Hola, necesito recuperar mi contraseña de CAYCES HUB.")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-bold text-[#0a8fa8] hover:underline"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden border-b border-slate-100 bg-slate-100">
-                        {customImage ? (
-                          <img
-                            src={customImage}
-                            alt={`Imagen de ${c.shortName}`}
-                            width={800}
-                            height={600}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                          />
-                        ) : (
-                          <div
-                            className="h-full w-full bg-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                            style={{
-                              backgroundImage: "url('/encaps-career-cards-v1.png')",
-                              backgroundSize: "500% 200%",
-                              backgroundPosition: CAREER_IMAGE_POSITION[c.slug] || "0% 0%",
-                            }}
-                          />
-                        )}
-                      </div>
-                      <div className="relative w-full p-5">
-                        <p className="text-lg font-black leading-tight text-slate-900">{c.shortName}</p>
-                        <p className="mt-1.5 min-h-9 text-xs leading-relaxed text-slate-500">{c.description}</p>
-                        <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 transition-colors group-hover:text-emerald-600">
-                          Explorar carrera <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* ============ STEP: LOGIN ============ */}
-          {step === "login" && activeCareer && (
-            <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-2xl shadow-slate-300/50 lg:grid lg:grid-cols-[0.88fr_1.12fr]">
-              <CareerAuthHeader
-                career={activeCareer}
-                imageUrl={careerImage(activeCareer)}
-                title="Qué bueno verte de nuevo."
-                subtitle={`Ingresa a tu aula de ${activeCareer.shortName} y continúa avanzando hacia tu meta.`}
-                backLabel="Cambiar carrera"
-                onBack={goBack}
-              />
-
-              <form onSubmit={handleLogin} className="p-6 sm:p-8 lg:p-10 space-y-5">
-                <div className="mb-7">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-600">Acceso seguro</p>
-                  <h3 className="mt-1 text-2xl font-black tracking-tight text-slate-900">Inicia sesión</h3>
-                  <p className="mt-1 text-sm text-slate-500">Usa los datos registrados en CAYCES HUB.</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">Correo electrónico</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="email"
-                      required
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="tu@correo.com"
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all"
-                      style={{ ["--tw-ring-color" as string]: `${activeCareer.color}33` }}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "")}
-                    />
+                      ¿Olvidaste tu contraseña?
+                    </a>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">Contraseña</label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="password"
-                      required
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all"
-                      onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "")}
-                    />
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <PasswordInput value={loginPassword} onChange={setLoginPassword} autoComplete="current-password" />
                   </div>
                 </div>
 
                 {loginError && (
-                  <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">
+                  <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-600">
                     {loginError}
                   </p>
                 )}
@@ -521,154 +379,162 @@ const goBack = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2"
-                  style={{ backgroundColor: activeCareer.color }}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white shadow-lg shadow-cyan-900/10 transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+                  style={{ background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_TEAL} 100%)` }}
                 >
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><User className="w-4 h-4" /> Ingresar al aula</>}
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><LogIn className="h-4 w-4" /> Ingresar al aula</>}
                 </button>
-
-                <div className="border-t border-slate-100 pt-5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setStep("register")}
-                    className="font-bold text-slate-700 hover:underline"
-                    style={{ color: activeCareer.color }}
-                  >
-                    ¿No tienes cuenta? Regístrate
-                  </button>
-                  <a
-                    href="https://wa.me/51973020673?text=Hola%2C%20necesito%20recuperar%20mi%20contrase%C3%B1a%20de%20CAYCES%20HUB."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 flex w-fit items-center gap-1 font-semibold text-slate-500 transition-colors hover:text-emerald-700"
-                  >
-                    ¿Olvidaste tu contraseña? Solicita ayuda segura por WhatsApp <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
               </form>
+
+              <div className="my-7 flex items-center gap-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="h-px flex-1 bg-slate-200" /> ¿Aún no tienes cuenta? <span className="h-px flex-1 bg-slate-200" />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => { setError(""); setStep("register"); }}
+                  className="flex items-center justify-center gap-2 rounded-xl border-2 border-[#174063] py-3 text-sm font-extrabold text-[#174063] transition-colors hover:bg-[#174063] hover:text-white"
+                >
+                  <UserPlus className="h-4 w-4" /> Crear cuenta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setError(""); setStep("register"); }}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 py-3 text-sm font-extrabold text-amber-800 transition-colors hover:bg-amber-100"
+                >
+                  <Gift className="h-4 w-4" /> Pedir prueba gratis
+                </button>
+              </div>
+
+              <div className="mt-7 space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-4 text-xs text-slate-500">
+                <p className="flex items-start gap-2">
+                  <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  Tu cuenta es personal. No compartas tu contraseña; CAYCES nunca te la pedirá por mensaje.
+                </p>
+                <a
+                  href={`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent("Hola, tengo un problema para ingresar a CAYCES HUB.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-fit items-center gap-2 font-semibold text-slate-600 hover:text-[#0a8fa8]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> ¿Problemas para ingresar? Soporte por WhatsApp <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
             </div>
           )}
 
-          {/* ============ STEP: REGISTER ============ */}
-          {step === "register" && activeCareer && (
-            <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-2xl shadow-slate-300/50 lg:grid lg:grid-cols-[0.88fr_1.12fr]">
-              <CareerAuthHeader
-                career={activeCareer}
-                imageUrl={careerImage(activeCareer)}
-                title="Empieza tu preparación."
-                subtitle={`Crea tu acceso para ${activeCareer.shortName}; nuestro equipo te ayudará a activarlo.`}
-                backLabel="Cambiar carrera"
-                onBack={goBack}
-              />
+          {/* ============ CREAR CUENTA ============ */}
+          {step === "register" && (
+            <div>
+              <button type="button" onClick={goBack} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#174063]">
+                <ArrowLeft className="h-3.5 w-3.5" /> Volver a iniciar sesión
+              </button>
+              <p className="mt-5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#0a8fa8]">Nuevo acceso</p>
+              <h2 className="mt-1 text-3xl font-black tracking-tight text-[#0f2e48]">Crea tu cuenta</h2>
+              <p className="mt-1.5 text-sm text-slate-500">Completa tus datos. Activamos tu acceso (o tu prueba gratuita) por WhatsApp.</p>
 
-              <form onSubmit={handleRegister} className="p-6 sm:p-8 lg:p-10 space-y-3.5">
-                <div className="mb-7">
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-emerald-600">Nuevo acceso</p>
-                  <h3 className="mt-1 text-2xl font-black tracking-tight text-slate-900">Crea tu cuenta</h3>
-                  <p className="mt-1 text-sm text-slate-500">Completa tus datos para solicitar la activación.</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">Nombres y apellidos</label>
-                  <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={registerData.fullName}
-                      onChange={(e) => setRegisterData({ ...registerData, fullName: e.target.value })}
-                      placeholder="Ej: Juan Pérez García"
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all"
-                      onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "")}
+              <form onSubmit={handleRegister} className="mt-7 space-y-3.5" noValidate={false}>
+                <Field label="Nombres y apellidos" icon={User}>
+                  <input
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={registerData.fullName}
+                    onChange={(e) => setRegisterData({ ...registerData, fullName: e.target.value })}
+                    placeholder="Ej: Juan Pérez García"
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field label="Carrera" icon={GraduationCap}>
+                  <select
+                    required
+                    value={registerData.careerSlug}
+                    onChange={(e) => setRegisterData({ ...registerData, careerSlug: e.target.value })}
+                    className={`${inputClass} appearance-none ${registerData.careerSlug ? "" : "text-slate-400"}`}
+                  >
+                    <option value="" disabled>Selecciona tu carrera</option>
+                    {CAREERS.map((c) => (
+                      <option key={c.slug} value={c.slug} className="text-slate-900">{c.name}</option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Correo electrónico" icon={Mail}>
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
+                    value={registerData.email}
+                    onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+                    placeholder="tu@correo.com"
+                    className={inputClass}
+                  />
+                </Field>
+
+                <Field label="WhatsApp (con código de país)" icon={Phone}>
+                  <input
+                    type="tel"
+                    required
+                    autoComplete="tel"
+                    inputMode="tel"
+                    value={registerData.phone}
+                    onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
+                    placeholder="+51 999 999 999"
+                    className={inputClass}
+                  />
+                </Field>
+
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <Field label="Contraseña" icon={Lock}>
+                    <PasswordInput
+                      value={registerData.password}
+                      onChange={(v) => setRegisterData({ ...registerData, password: v })}
+                      placeholder="Mín. 6 caracteres"
+                      autoComplete="new-password"
+                      minLength={6}
                     />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">Correo electrónico</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="email"
-                      required
-                      value={registerData.email}
-                      onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                      placeholder="tu@correo.com"
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all"
-                      onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "")}
+                  </Field>
+                  <Field label="Confirmar contraseña" icon={ShieldCheck}>
+                    <PasswordInput
+                      value={registerData.confirmPassword}
+                      onChange={(v) => setRegisterData({ ...registerData, confirmPassword: v })}
+                      placeholder="Repítela"
+                      autoComplete="new-password"
+                      minLength={6}
                     />
-                  </div>
+                  </Field>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">WhatsApp (con código de país)</label>
-                  <div className="relative">
-                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                    <input
-                      type="tel"
-                      required
-                      value={registerData.phone}
-                      onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
-                      placeholder="+51 999 999 999"
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all"
-                      onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                      onBlur={(e) => (e.currentTarget.style.borderColor = "")}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1.5">Contraseña</label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-                      <input
-                        type="password"
-                        required
-                        minLength={6}
-                        value={registerData.password}
-                        onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                        placeholder="Mín. 6 caracteres"
-                        className="w-full pl-8 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all"
-                        onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = "")}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1.5">Confirmar</label>
-                    <div className="relative">
-                      <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-                      <input
-                        type="password"
-                        required
-                        minLength={6}
-                        value={registerData.confirmPassword}
-                        onChange={(e) => setRegisterData({ ...registerData, confirmPassword: e.target.value })}
-                        placeholder="Repite la contraseña"
-                        className="w-full pl-8 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all"
-                        onFocus={(e) => (e.currentTarget.style.borderColor = activeCareer.color)}
-                        onBlur={(e) => (e.currentTarget.style.borderColor = "")}
-                      />
-                    </div>
-                  </div>
-                </div>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={registerData.acceptData}
+                    onChange={(e) => setRegisterData({ ...registerData, acceptData: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#0a8fa8]"
+                  />
+                  <span>
+                    Autorizo a Corporación CAYCES EIRL a usar mis datos solo para gestionar mi cuenta y contactarme sobre mi preparación, conforme a la Ley N.° 29733 de Protección de Datos Personales.
+                  </span>
+                </label>
 
                 {error && (
-                  <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2.5">{error}</p>
+                  <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-600">{error}</p>
                 )}
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-60 shadow-lg"
-                  style={{ backgroundColor: activeCareer.color }}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold text-white shadow-lg shadow-cyan-900/10 transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+                  style={{ background: `linear-gradient(135deg, ${BRAND} 0%, ${BRAND_TEAL} 100%)` }}
                 >
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><GraduationCap className="w-4 h-4" /> Crear mi cuenta</>}
+                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <><GraduationCap className="h-4 w-4" /> Crear mi cuenta</>}
                 </button>
 
-                {/* Honeypot field (invisible to humans, traps bots) */}
+                {/* Honeypot (invisible para personas) */}
                 <input
                   type="text"
                   name="website"
@@ -681,7 +547,8 @@ const goBack = () => {
                 />
 
                 <p className="text-center text-xs text-slate-500">
-                  Nuestro equipo te contactará por WhatsApp para activar tu cuenta.
+                  ¿Ya tienes cuenta?{" "}
+                  <button type="button" onClick={goBack} className="font-bold text-[#0a8fa8] hover:underline">Inicia sesión</button>
                 </p>
               </form>
             </div>
@@ -690,7 +557,7 @@ const goBack = () => {
           {/* ============ STEP: SUCCESS (WhatsApp) ============ */}
           {step === "success" && (
             <section className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-2xl shadow-slate-300/60">
-              <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-r from-slate-950 via-slate-900 to-cyan-950" />
+              <div className="absolute inset-x-0 top-0 h-44 sm:h-48 bg-gradient-to-r from-slate-950 via-slate-900 to-cyan-950" />
               <div className="absolute -left-16 top-0 h-48 w-48 rounded-full bg-emerald-400/20 blur-3xl" />
               <div className="absolute -right-12 top-3 h-40 w-40 rounded-full bg-cyan-400/15 blur-3xl" />
 
@@ -816,18 +683,38 @@ const goBack = () => {
             </div>
           )}
 
-          {/* Bottom footer */}
-          <p className="text-center text-[11px] text-slate-400 mt-6 flex items-center justify-center gap-1.5">
-            <Sparkles className="w-3 h-3" />
-            CAYCES HUB • Plataforma académica de salud
-            {step === "select" && (
-              <button type="button" onClick={openAdminAccess} title="Acceso restringido" aria-label="Acceso restringido" className="ml-1 rounded-md p-1 text-slate-300 opacity-40 transition-opacity hover:opacity-100 hover:text-[#174063]">
+
+          {/* Pie */}
+          <p className="mt-10 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-400">
+            © {new Date().getFullYear()} Corporación CAYCES • Preparación SERUMS
+            {step === "login" && (
+              <button type="button" onClick={openAdminAccess} title="Acceso restringido" aria-label="Acceso restringido" className="ml-1 rounded-md p-1 text-slate-300 opacity-40 transition-opacity hover:text-[#174063] hover:opacity-100">
                 <ShieldCheck className="h-3 w-3" />
               </button>
             )}
           </p>
         </div>
-      </div>
+      </main>
+
+      {/* Botón flotante de WhatsApp */}
+      <a
+        href={`https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent("Hola, quiero información sobre CAYCES HUB.")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escríbenos por WhatsApp al +51 973 020 673"
+        title="WhatsApp +51 973 020 673"
+        className="group fixed bottom-5 right-5 z-50 flex items-center gap-2 sm:bottom-6 sm:right-6"
+      >
+        <span className="pointer-events-none hidden rounded-full bg-white px-3.5 py-2 text-xs font-bold text-slate-700 opacity-0 shadow-lg ring-1 ring-slate-100 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 sm:block sm:translate-x-2">
+          ¿Dudas? Escríbenos
+        </span>
+        <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-emerald-600/30 transition-transform duration-300 group-hover:scale-110">
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-30" />
+          <svg viewBox="0 0 32 32" className="relative h-7 w-7" fill="currentColor" aria-hidden="true">
+            <path d="M16.04 3C9.4 3 4 8.36 4 14.96c0 2.11.56 4.17 1.62 5.99L4 29l8.27-1.6a12.1 12.1 0 0 0 3.77.6C22.68 28 28 22.64 28 16.04 28 9.4 22.68 3 16.04 3Zm0 22.86c-1.2 0-2.38-.2-3.5-.6l-.25-.09-4.9.95.98-4.75-.16-.26a9.86 9.86 0 0 1-1.52-5.15c0-5.44 4.42-9.86 9.36-9.86 5.38 0 9.8 4.42 9.8 9.86 0 5.48-4.42 9.9-9.81 9.9Zm5.4-7.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.91-2.2-.24-.57-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.07 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z" />
+          </svg>
+        </span>
+      </a>
     </div>
   );
 };
